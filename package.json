@@ -1,0 +1,14 @@
+{
+  "name": "netclear-backend",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Multilateral SME invoice netting with atomic Fiber Network v0.10.1 Hold-Invoice settlement",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "verify": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
