@@ -3,6 +3,7 @@ import { computeNetting } from './netting.mjs';
 import { sha256Hex } from './fiber.mjs';
 
 const MIN_TLC_EXPIRY_SECONDS = 120;
+const fmtUsd = (c) => `$${(c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export class ClearingCoordinator {
   constructor(fiberAdapter) {
@@ -59,7 +60,7 @@ export class ClearingCoordinator {
         {
           at: new Date().toISOString(),
           event: 'CYCLE_CREATED',
-          detail: `Gross ${netting.metrics.grossVolumeCents}c collapsed to ${netting.metrics.netVolumeCents}c (${legs.length} Hold Invoices, hash ${paymentHash.slice(0, 14)}...)`
+          detail: `Gross ${fmtUsd(netting.metrics.grossVolumeCents)} collapsed to ${fmtUsd(netting.metrics.netVolumeCents)} (${legs.length} Hold Invoices, hash ${paymentHash.slice(0, 14)}...)`
         }
       ]
     };
@@ -103,7 +104,7 @@ export class ClearingCoordinator {
     cycle.auditLog.push({
       at: leg.lockedAt,
       event: 'TLC_ACCEPTED',
-      detail: `${leg.from} locked ${leg.amountCents}c for ${leg.to} (${leg.legId})`
+      detail: `${leg.from} locked ${fmtUsd(leg.amountCents)} for ${leg.to} (${leg.legId})`
     });
     return this.getCycle(cycleId);
   }
@@ -149,7 +150,7 @@ export class ClearingCoordinator {
     cycle.auditLog.push({
       at: cycle.settledAt,
       event: 'ATOMIC_SETTLED',
-      detail: `Revealed preimage ${preimage.slice(0, 14)}... — cleared ${cycle.metrics.grossVolumeCents}c gross moving ${cycle.metrics.netVolumeCents}c net in ${cycle.durationMs}ms`
+      detail: `Revealed preimage ${preimage.slice(0, 14)}... — cleared ${fmtUsd(cycle.metrics.grossVolumeCents)} gross moving ${fmtUsd(cycle.metrics.netVolumeCents)} net in ${cycle.durationMs}ms`
     });
     return this.getCycle(cycleId);
   }
