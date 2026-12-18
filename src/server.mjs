@@ -246,3 +246,9 @@ if (isMain) {
     console.log(`NetClear backend listening on http://localhost:${port}`);
   });
 }
+
+let vercelHandler = null;
+export default function handler(req, res) {
+  if (!vercelHandler) vercelHandler = createApp().handleRequest;
+  return vercelHandler(req, res);
+}
