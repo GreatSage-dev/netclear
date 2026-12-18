@@ -22,20 +22,25 @@ export class ClearingCoordinator {
     const paymentHash = sha256Hex(preimage);
 
     const legs = [];
+    const legSecrets = new Map();
+    const uniquePerLeg = this.fiber.mode === 'live_testnet' && netting.netLegs.length > 1;
     for (const leg of netting.netLegs) {
+      const legPreimage = uniquePerLeg ? '0x' + crypto.randomBytes(32).toString('hex') : preimage;
+      const legHash = uniquePerLeg ? sha256Hex(legPreimage) : paymentHash;
       const inv = await this.fiber.newHoldInvoice({
         legId: leg.legId,
         receiver: leg.to,
         amountCents: leg.amountCents,
-        paymentHash,
+        paymentHash: legHash,
         expirySeconds,
         description: `${cycleId}:${leg.from}->${leg.to}`
       });
+      legSecrets.set(leg.legId, legPreimage);
       legs.push({
         ...leg,
         invoiceAddress: inv.invoiceAddress,
         amountShannonsHex: inv.amountShannonsHex,
-        paymentHash,
+        paymentHash: legHash,
         status: inv.status
       });
     }
@@ -66,7 +71,7 @@ export class ClearingCoordinator {
     };
 
     this.cycles.set(cycleId, cycle);
-    if (legs.length > 0) this._secrets.set(cycleId, preimage);
+    if (legs.length > 0) this._secrets.set(cycleId, { master: preimage, legSecrets });
     return this.getCycle(cycleId);
   }
 
@@ -129,19 +134,21 @@ export class ClearingCoordinator {
       throw new Error(`atomic guard: ${unlocked.length} net leg(s) not yet Received (${unlocked.map((l) => l.legId).join(', ')})`);
     }
 
-    const preimage = this._secrets.get(cycleId);
-    if (!preimage) throw new Error('clearing secret unavailable');
+    const secretBundle = this._secrets.get(cycleId);
+    if (!secretBundle) throw new Error('clearing secret unavailable');
 
     const t0 = performance.now();
     for (const leg of cycle.legs) {
       const res = await this.fiber.settleInvoice({
         receiver: leg.to,
         paymentHash: leg.paymentHash,
-        paymentPreimage: preimage
+        paymentPreimage: secretBundle.legSecrets.get(leg.legId) || secretBundle.master
       });
       leg.status = res.status;
       leg.settledAt = res.settledAt;
     }
+
+    const preimage = secretBundle.master;
 
     cycle.status = 'SETTLED';
     cycle.revealedPreimage = preimage;

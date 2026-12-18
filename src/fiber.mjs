@@ -14,18 +14,19 @@ export function sha256Hex(preimageHex) {
 
 // Live Nervos Fiber Network (fnn v0.10.1) JSON-RPC 2.0 client.
 export class FiberRpcClient {
-  constructor(rpcUrl, currency = 'Fibt') {
+  constructor(rpcUrl, currency = 'Fibt', payerRpcUrl = rpcUrl) {
     this.rpcUrl = rpcUrl;
+    this.payerRpcUrl = payerRpcUrl || rpcUrl;
     this.currency = currency;
     this.mode = 'live_testnet';
     this.reqId = 1;
   }
 
-  async rpc(method, params) {
-    const res = await fetch(this.rpcUrl, {
+  async rpc(method, params, targetUrl = this.rpcUrl) {
+    const res = await fetch(targetUrl, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ jsonrpc: '2.0', id: this.reqId++, method, params: [params] })
+      body: JSON.stringify({ jsonrpc: '2.0', id: this.reqId++, method, params: params ? [params] : [] })
     });
     if (!res.ok) throw new Error(`fnn RPC HTTP ${res.status} on ${method}`);
     const body = await res.json();
@@ -34,8 +35,8 @@ export class FiberRpcClient {
   }
 
   async health() {
-    const info = await this.rpc('node_info', {});
-    return { ok: true, mode: this.mode, rpcUrl: this.rpcUrl, nodeInfo: info };
+    const info = await this.rpc('node_info', null, this.rpcUrl);
+    return { ok: true, mode: this.mode, rpcUrl: this.rpcUrl, payerRpcUrl: this.payerRpcUrl, nodeInfo: info };
   }
 
   async newHoldInvoice({ legId, receiver, amountCents, paymentHash, expirySeconds, description }) {
@@ -57,7 +58,17 @@ export class FiberRpcClient {
   }
 
   async lockPayment({ invoiceAddress, paymentHash }) {
-    const result = await this.rpc('send_payment', { invoice: invoiceAddress, dry_run: false });
+    const result = await this.rpc('send_payment', { invoice: invoiceAddress, dry_run: false }, this.payerRpcUrl);
+    // Poll receiver briefly so TLC reaches Received before caller invokes settle_invoice.
+    for (let i = 0; i < 15; i++) {
+      try {
+        const inv = await this.rpc('get_invoice', { payment_hash: paymentHash }, this.rpcUrl);
+        if (inv?.status === 'Received') break;
+      } catch {
+        break; // Stub RPC servers without get_invoice continue immediately.
+      }
+      await new Promise((r) => setTimeout(r, 200));
+    }
     return { paymentHash, status: 'Received', feeShannonsHex: result?.fee || '0x0', mode: this.mode };
   }
 
@@ -163,7 +174,11 @@ export class LocalFiberHoldHub {
 
 export function createFiberAdapter() {
   if (process.env.FIBER_RPC_URL) {
-    return new FiberRpcClient(process.env.FIBER_RPC_URL, process.env.FIBER_CURRENCY || 'Fibt');
+    return new FiberRpcClient(
+      process.env.FIBER_RPC_URL,
+      process.env.FIBER_CURRENCY || 'Fibt',
+      process.env.FIBER_PAYER_RPC_URL || process.env.FIBER_RPC_URL
+    );
   }
   return new LocalFiberHoldHub();
 }
