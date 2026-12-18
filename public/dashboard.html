@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NetClear Workspace — Multilateral Fiber Clearing</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/dashboard.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Navigation Panel (Clean, Eye-Guarding Tabs) -->
+    <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
+      <div>
+        <div class="brand-row">
+          <a href="/" class="brand-link">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="2" y="5" width="5" height="14" rx="1.5" fill="currentColor" opacity="0.55"/>
+              <rect x="9.5" y="3" width="5" height="18" rx="1.5" fill="#4ECDC4"/>
+              <rect x="17" y="7" width="5" height="10" rx="1.5" fill="currentColor"/>
+            </svg>
+            <span>NetClear</span>
+          </a>
+        </div>
+
+        <div class="nav-section-label">Workspace</div>
+        <nav class="sidebar-nav" role="tablist" aria-label="Dashboard sections">
+          <button class="nav-item" role="tab" aria-selected="true" data-tab="clearing">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M8 12h8M12 8v8"/></svg>
+            <span>Clearing lab</span>
+          </button>
+          <button class="nav-item" role="tab" aria-selected="false" data-tab="import">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M5 12V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-3"/><path d="M9 15l3-3 3 3M12 12v9"/></svg>
+            <span>CSV &amp; custom ring</span>
+          </button>
+          <button class="nav-item" role="tab" aria-selected="false" data-tab="ledger">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+            <span>Cycle ledger</span>
+          </button>
+          <button class="nav-item" role="tab" aria-selected="false" data-tab="proof">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z"/><path d="M9 12l2 2 4-4"/></svg>
+            <span>Testnet proof</span>
+          </button>
+        </nav>
+
+        <div class="nav-section-label">Links</div>
+        <div class="sidebar-nav">
+          <a class="nav-item" href="/">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            <span>Landing page</span>
+          </a>
+          <a class="nav-item" href="https://github.com/GreatSage-dev/netclear" target="_blank" rel="noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span>GitHub repository</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="sidebar-foot">
+        <div class="mode-pill" id="sidebarMode">
+          <span class="dot dot-sim" id="sidebarModeDot"></span>
+          <span id="sidebarModeText">Connecting...</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Fluid Content -->
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h1 class="page-title" id="topbarTitle">Clearing lab</h1>
+          <p class="page-sub" id="topbarSub">Collapse circular SME payables and execute atomic Fiber Hold Invoices</p>
+        </div>
+        <div class="topbar-controls">
+          <button class="mobile-menu-btn" id="btnMobileMenu" type="button">Menu</button>
+          <select class="select-clean tnum" id="currencySelect" aria-label="Display currency">
+            <option value="USD">USD ($)</option>
+            <option value="IDR">IDR (Rp)</option>
+            <option value="SGD">SGD (S$)</option>
+            <option value="MYR">MYR (RM)</option>
+            <option value="PHP">PHP (₱)</option>
+            <option value="NGN">NGN (₦)</option>
+          </select>
+        </div>
+      </header>
+
+      <!-- ═══ TAB 1: CLEARING LAB (TWO-STROKE WORKBENCH) ═══ -->
+      <section class="tab-panel active" id="panel-clearing" role="tabpanel">
+        <div class="kpi-grid">
+          <div class="card">
+            <div class="kpi-label">Gross circular payables</div>
+            <div class="kpi-value tnum" id="kpiGross">$3,700</div>
+            <div class="kpi-delta tnum" id="kpiGrossSub">4 invoices across 4 SMEs</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Net Fiber residual</div>
+            <div class="kpi-value tnum" id="kpiNet">$150</div>
+            <div class="kpi-delta tnum" id="kpiNetSub">3 Hold-Invoice legs</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Working capital freed</div>
+            <div class="kpi-value tnum" id="kpiFreed">$3,550</div>
+            <div class="kpi-delta good tnum" id="kpiSavings">95.95% cancelled · 24.67x compression</div>
+          </div>
+        </div>
+
+        <div class="workbench-grid">
+          <!-- Left: Interactive Preset + Visual Debt Graph + Two-Stroke Controls -->
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Supply-chain clearing ring</h2>
+              <div class="segmented" role="tablist" aria-label="Preset loops">
+                <button class="seg-btn" role="tab" aria-selected="true" data-preset="0">Jakarta F&amp;B</button>
+                <button class="seg-btn" role="tab" aria-selected="false" data-preset="1">Bandung Textile</button>
+                <button class="seg-btn" role="tab" aria-selected="false" data-preset="2">SEA Freight</button>
+              </div>
+            </div>
+
+            <div class="graph-box" id="graphCanvas"></div>
+
+            <div class="stroke-actions">
+              <button class="btn btn-primary" id="btnCreateCycle" type="button">1. Issue Hold Invoices</button>
+              <button class="btn btn-secondary" id="btnLockAll" type="button" disabled>2. Lock all TLCs</button>
+              <button class="btn btn-primary" id="btnSettle" type="button" disabled>3. Settle atomically</button>
+              <button class="btn btn-danger" id="btnRollback" type="button" disabled>Simulate default ($0 rollback)</button>
+            </div>
+
+            <div class="feedback-banner" id="labFeedback" role="status"></div>
+          </div>
+
+          <!-- Right: Active Cycle Receipt & Audit Trail -->
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Active cycle telemetry</h2>
+              <span class="status-text st-open" id="activeCycleStatus">Preview only</span>
+            </div>
+
+            <div class="proof-kv">
+              <div class="proof-k">Cycle ID</div>
+              <div class="proof-v mono" id="activeCycleId">Not issued yet</div>
+            </div>
+            <div class="proof-kv">
+              <div class="proof-k">Shared SHA-256 hash</div>
+              <div class="proof-v mono" id="activeHash">—</div>
+            </div>
+            <div class="proof-kv">
+              <div class="proof-k">Revealed preimage s</div>
+              <div class="proof-v mono" id="activePreimage">Hidden until 100% TLCs Accepted</div>
+            </div>
+            <div class="proof-kv">
+              <div class="proof-k">Estimated fee saved</div>
+              <div class="proof-v tnum" id="activeFeeSaved">$87.17 vs 2.5% bank wire</div>
+            </div>
+
+            <div style="margin-top: 16px;">
+              <div class="kpi-label" style="margin-bottom: 8px;">Event audit log</div>
+              <ul class="audit-list" id="activeAuditLog">
+                <li class="audit-item">Select a preset and click "1. Issue Hold Invoices" to begin.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom: Net Fiber Legs Table -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Fiber Hold-Invoice net legs</h2>
+            <span class="kpi-label tnum" id="legsSummary">3 net transfers</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Leg</th>
+                  <th>Net payer</th>
+                  <th>Net receiver</th>
+                  <th class="num-col">Net amount</th>
+                  <th>TLC status</th>
+                  <th class="num-col">Action</th>
+                </tr>
+              </thead>
+              <tbody id="legsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ TAB 2: CSV & CUSTOM RING IMPORT ═══ -->
+      <section class="tab-panel" id="panel-import" role="tabpanel">
+        <div class="workbench-grid">
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Import SME payables CSV</h2>
+            </div>
+            <div style="margin-bottom: 14px;">
+              <label class="form-label" for="csvTitle">Cycle title</label>
+              <input class="input-clean" id="csvTitle" type="text" value="Custom SME Clearing Ring" />
+            </div>
+            <div style="margin-bottom: 14px;">
+              <label class="form-label" for="csvInput">CSV rows (from,to,amount_usd,memo)</label>
+              <textarea class="textarea-clean" id="csvInput">from,to,amount_usd,memo
+PT Kopi Nusantara,CV Distribusi Jaya,1250,Coffee beans lot 88
+CV Distribusi Jaya,UD Kemasan Prima,1180,Packaging sleeves
+UD Kemasan Prima,PT Ekspedisi Kilat,1120,Cold chain delivery
+PT Ekspedisi Kilat,PT Kopi Nusantara,1050,Depot storage rent</textarea>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <button class="btn btn-secondary" id="btnPreviewCsv" type="button">Preview netting</button>
+              <button class="btn btn-primary" id="btnImportCsv" type="button">Create &amp; open in Clearing lab</button>
+            </div>
+            <div class="feedback-banner" id="csvFeedback" role="status"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Live CSV netting preview</h2>
+            </div>
+            <div id="csvPreviewOutput" class="kpi-label">
+              Click "Preview netting" to inspect exact integer-cent compression before issuing Fiber Hold Invoices.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ TAB 3: CYCLE LEDGER (HISTORY) ═══ -->
+      <section class="tab-panel" id="panel-ledger" role="tabpanel">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Clearing cycle history</h2>
+            <div class="segmented" role="tablist" aria-label="Filter cycles">
+              <button class="seg-btn" role="tab" aria-selected="true" data-filter="ALL">All</button>
+              <button class="seg-btn" role="tab" aria-selected="false" data-filter="SETTLED">Settled</button>
+              <button class="seg-btn" role="tab" aria-selected="false" data-filter="ROLLED_BACK">Rolled back</button>
+              <button class="seg-btn" role="tab" aria-selected="false" data-filter="OPEN">Open</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cycle ID</th>
+                  <th>Title</th>
+                  <th class="num-col">Gross</th>
+                  <th class="num-col">Net moved</th>
+                  <th>Status</th>
+                  <th>Mode</th>
+                  <th class="num-col">Inspect</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ TAB 4: LIVE TESTNET PROOF ═══ -->
+      <section class="tab-panel" id="panel-proof" role="tabpanel">
+        <div class="workbench-grid">
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Verified CKB Testnet channel (fnn v0.10.1)</h2>
+            </div>
+            <div class="proof-kv">
+              <div class="proof-k">Channel state</div>
+              <div class="proof-v"><span class="status-text st-settled">ChannelReady (400 CKB)</span></div>
+            </div>
+            <div class="proof-kv">
+              <div class="proof-k">On-chain funding TX</div>
+              <div class="proof-v mono">
+                <a href="https://testnet.explorer.nervos.org/transaction/0xd291b05664f3a66d019011612064cd39c942bce2d3c198f6694ca8d309d2bbd2" target="_blank" rel="noreferrer" style="color: var(--accent-mint); text-decoration: underline;">
+                  0xd291b05664f3a66d019011612064cd39c942bce2d3c198f6694ca8d309d2bbd2
+                </a>
+              </div>
+            </div>
+            <div class="proof-kv">
+              <div class="proof-k">Accelerator stroke</div>
+              <div class="proof-v mono">settle_invoice · Paid in 8ms · fee: 0x0 (1.0 CKB)</div>
+            </div>
+            <div class="proof-kv">
+              <div class="proof-k">Brake stroke</div>
+              <div class="proof-v mono">cancel_invoice · Cancelled in 22ms · fee: 0x0</div>
+            </div>
+            <div class="proof-kv">
+              <div class="proof-k">Balance conservation</div>
+              <div class="proof-v tnum">node1: 400.0 -> 399.0 CKB · node2: 0.0 -> 1.0 CKB</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Live backend &amp; FX telemetry</h2>
+            </div>
+            <div class="proof-kv">
+              <div class="proof-k">Active backend mode</div>
+              <div class="proof-v mono" id="proofMode">Loading...</div>
+            </div>
+            <div class="proof-kv">
+              <div class="proof-k">FX rate source</div>
+              <div class="proof-v mono" id="proofFxSource">Loading...</div>
+            </div>
+            <div class="proof-kv">
+              <div class="proof-k">Automated test suite</div>
+              <div class="proof-v tnum">76 / 76 passing (50 fuzz graphs + fnn v0.10.1 RPC wire)</div>
+            </div>
+            <div class="proof-kv">
+              <div class="proof-k">Proof document</div>
+              <div class="proof-v">
+                <a href="https://github.com/GreatSage-dev/netclear/blob/main/docs/TESTNET_PROOF.md" target="_blank" rel="noreferrer" style="color: var(--accent-mint); text-decoration: underline;">
+                  github.com/GreatSage-dev/netclear/docs/TESTNET_PROOF.md
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/dashboard.js" defer></script>
+</body>
+</html>
