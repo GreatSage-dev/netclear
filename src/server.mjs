@@ -10,7 +10,28 @@ import { getFxRates } from './fx.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PRESETS_PATH = path.join(__dirname, '..', 'data', 'presets.json');
+const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 const MAX_BODY_BYTES = 256 * 1024;
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png'
+};
+
+function tryServeStatic(res, pathname) {
+  const rel = pathname === '/' ? 'index.html' : pathname === '/dashboard' ? 'dashboard.html' : pathname.replace(/^\/+/, '');
+  const fullPath = path.resolve(PUBLIC_DIR, rel);
+  if (!fullPath.startsWith(PUBLIC_DIR + path.sep) && fullPath !== PUBLIC_DIR) return false;
+  if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) return false;
+  const ext = path.extname(fullPath).toLowerCase();
+  res.writeHead(200, { 'content-type': MIME_TYPES[ext] || 'application/octet-stream' });
+  fs.createReadStream(fullPath).pipe(res);
+  return true;
+}
 
 function sendJson(res, status, data) {
   const body = JSON.stringify(data, null, 2);
@@ -118,6 +139,10 @@ export function createApp({ fiberAdapter = createFiberAdapter(), allowFxNetwork 
           const body = await readJsonBody(req);
           return sendJson(res, 200, await coordinator.rollbackCycle(cycleId, body));
         }
+      }
+
+      if (req.method === 'GET' && !pathname.startsWith('/api/')) {
+        if (tryServeStatic(res, pathname)) return;
       }
 
       return sendJson(res, 404, { error: `Route not found: ${req.method} ${pathname}` });

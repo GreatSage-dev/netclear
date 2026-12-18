@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NetClear — Cancel circular supplier debt by moving only the net balance</title>
+  <meta name="description" content="Atomic multilateral invoice netting for SMEs on Nervos Fiber Network Hold Invoices." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+
+  <!-- ═══ SECTION 1: HERO (DARK OBSIDIAN) ═══ -->
+  <header class="hero-band" id="top">
+    <div class="hero-glow" aria-hidden="true"></div>
+
+    <!-- Slot 1A: Parametric Fiber Wave Mesh (Bespoke SVG) -->
+    <svg class="hero-mesh" viewBox="0 0 1440 460" preserveAspectRatio="none" aria-hidden="true">
+      <g fill="none" stroke="#4ECDC4" stroke-width="1">
+        <path d="M-60 390 C 260 220, 560 440, 880 280 S 1240 120, 1520 210" opacity="0.22"/>
+        <path d="M-60 410 C 280 250, 580 450, 900 300 S 1260 145, 1520 235" opacity="0.18"/>
+        <path d="M-60 430 C 300 280, 600 460, 920 320 S 1280 170, 1520 260" opacity="0.14"/>
+        <path d="M-60 365 C 240 190, 540 420, 860 255 S 1220 95, 1520 185" opacity="0.14"/>
+        <path d="M-60 340 C 220 160, 520 400, 840 230 S 1200 70, 1520 160" opacity="0.10"/>
+        <path d="M-60 450 C 320 310, 620 470, 940 345 S 1300 200, 1520 290" opacity="0.09"/>
+      </g>
+    </svg>
+
+    <div class="navbar-wrap">
+      <nav class="navbar" aria-label="Primary">
+        <div class="nav-links">
+          <a href="#features">How it clears</a>
+          <a href="#rings">Supply rings</a>
+          <a href="#architecture">Protocol</a>
+          <a href="#toolkit">Guarantees</a>
+        </div>
+
+        <a href="#top" class="brand-lockup" aria-label="NetClear home">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2" y="5" width="5" height="14" rx="1.5" fill="currentColor" opacity="0.55"/>
+            <rect x="9.5" y="3" width="5" height="18" rx="1.5" fill="#4ECDC4"/>
+            <rect x="17" y="7" width="5" height="10" rx="1.5" fill="currentColor"/>
+          </svg>
+          <span class="brand-wordmark">NetClear</span>
+        </a>
+
+        <div class="nav-actions">
+          <a href="https://testnet.explorer.nervos.org/transaction/0xd291b05664f3a66d019011612064cd39c942bce2d3c198f6694ca8d309d2bbd2" target="_blank" rel="noreferrer" class="nav-util-link">Testnet proof</a>
+          <a href="https://github.com/GreatSage-dev/netclear" target="_blank" rel="noreferrer" class="btn btn-ghost-dark">GitHub</a>
+          <a href="#features" class="btn btn-white">Try live clearing</a>
+        </div>
+      </nav>
+    </div>
+
+    <div class="hero-inner" data-reveal>
+      <h1 class="type-hero hero-headline" data-word-reveal>
+        <span class="dim-dark">Cancel circular supplier debt</span><br />
+        <span class="strong-dark">by moving only the net balance</span>
+      </h1>
+      <p class="hero-sub reveal-up" style="--d: 2">
+        Collapse multi-party SME payables with deterministic graph math and settle the tiny residual atomically on Nervos Fiber Hold Invoices.
+      </p>
+      <div class="hero-cta-row reveal-up" style="--d: 3">
+        <a href="#features" class="btn btn-white">Run live clearing</a>
+        <a href="#architecture" class="btn btn-link-dark">
+          How Hold Invoices work
+          <svg class="chev" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+
+      <!-- Slot 1B: 3 Layered Vector Glassmorphic Protocol Plates (Zero Raster Photos) -->
+      <div class="hero-stage reveal-up" style="--d: 4">
+        <svg class="hero-plates" viewBox="0 0 680 280" fill="none" role="img" aria-label="NetClear multilateral netting prism turning $3,700 gross debt into $150 net Fiber settlement">
+          <defs>
+            <linearGradient id="plateDark" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#1E3034"/>
+              <stop offset="100%" stop-color="#0C1416"/>
+            </linearGradient>
+            <linearGradient id="plateMint" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#4ECDC4" stop-opacity="0.42"/>
+              <stop offset="50%" stop-color="#1D5955" stop-opacity="0.88"/>
+              <stop offset="100%" stop-color="#0D1F21" stop-opacity="0.96"/>
+            </linearGradient>
+            <linearGradient id="rimLight" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#D4FAF6" stop-opacity="0.65"/>
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Left Plate: 4-Node Gross Debt Loop -->
+          <g transform="translate(86, 56) rotate(-12 88 88)">
+            <rect width="176" height="176" rx="24" fill="url(#plateDark)" stroke="url(#rimLight)" stroke-width="1.2"/>
+            <circle cx="56" cy="58" r="11" fill="#16282C" stroke="#4ECDC4" stroke-width="1.5"/>
+            <circle cx="120" cy="58" r="11" fill="#16282C" stroke="#94A3A6" stroke-width="1.5"/>
+            <circle cx="120" cy="116" r="11" fill="#16282C" stroke="#94A3A6" stroke-width="1.5"/>
+            <circle cx="56" cy="116" r="11" fill="#16282C" stroke="#94A3A6" stroke-width="1.5"/>
+            <path d="M68 58 H108 M120 70 V104 M108 116 H68 M56 104 V70" stroke="#4ECDC4" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <text x="88" y="152" text-anchor="middle" fill="#94A3A6" font-family="Inter, sans-serif" font-size="11" font-weight="500">$3,700 gross loop</text>
+          </g>
+
+          <!-- Right Plate: Fiber Hold-Invoice SHA-256 Lock -->
+          <g transform="translate(418, 56) rotate(12 88 88)">
+            <rect width="176" height="176" rx="24" fill="url(#plateDark)" stroke="url(#rimLight)" stroke-width="1.2"/>
+            <rect x="44" y="48" width="88" height="60" rx="12" fill="#0B1315" stroke="#4ECDC4" stroke-opacity="0.45" stroke-width="1.2"/>
+            <path d="M64 78 H112" stroke="#4ECDC4" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="64" cy="78" r="5" fill="#4ECDC4"/>
+            <circle cx="112" cy="78" r="5" fill="#FFFFFF"/>
+            <text x="88" y="136" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="11" font-weight="500">fnn v0.10.1 TLC</text>
+            <text x="88" y="154" text-anchor="middle" fill="#4ECDC4" font-family="Inter, sans-serif" font-size="11">8ms settle · 0 fee</text>
+          </g>
+
+          <!-- Center Hero Plate: NetClear Compression Prism -->
+          <g transform="translate(238, 24)">
+            <rect width="204" height="204" rx="28" fill="url(#plateMint)" stroke="url(#rimLight)" stroke-width="1.5"/>
+            <rect x="48" y="54" width="22" height="72" rx="6" fill="#FFFFFF" fill-opacity="0.35"/>
+            <rect x="91" y="38" width="22" height="104" rx="6" fill="#4ECDC4"/>
+            <rect x="134" y="70" width="22" height="40" rx="6" fill="#FFFFFF"/>
+            <text x="102" y="168" text-anchor="middle" fill="#FFFFFF" font-family="DM Sans, sans-serif" font-size="16" font-weight="500">$150 net settled</text>
+            <text x="102" y="186" text-anchor="middle" fill="#D4FAF6" font-family="Inter, sans-serif" font-size="11">95.95% debt cancelled</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ═══ SECTION 2: LIGHT INTERACTIVE FEATURE TRACK ═══ -->
+    <section class="light-band features-section" id="features" data-reveal>
+      <div class="container">
+        <div class="section-header-split">
+          <h2 class="type-h2" data-word-reveal>
+            <span class="dim-light">NetClear was built to help</span>
+            <span class="strong-light"> regional suppliers settle circular debt without freezing cash</span>
+          </h2>
+          <p class="section-aside reveal-up" style="--d: 1">
+            Deterministic integer-cent netting paired with all-or-nothing Fiber Hold Invoices.
+          </p>
+        </div>
+
+        <div class="feature-track">
+          <!-- Card 1 (Slot 2A): Architectural 4-SME Debt Loop Diagram -->
+          <article class="f-card f-card-diagram reveal-slide-x" style="--d: 0">
+            <div>
+              <h3 class="type-h3">Spot trapped cycles</h3>
+              <p class="f-card-sub">Four Jakarta suppliers owe $3,700 around one ring. Cancel $3,550 internally.</p>
+            </div>
+            <svg viewBox="0 0 260 220" fill="none" role="img" aria-label="Circular SME debt loop diagram">
+              <rect x="18" y="18" width="96" height="40" rx="10" fill="#142228" stroke="#4ECDC4" stroke-opacity="0.4"/>
+              <text x="66" y="42" text-anchor="middle" fill="#FFFFFF" font-size="11" font-family="Inter, sans-serif">PT Kopi</text>
+
+              <rect x="146" y="18" width="96" height="40" rx="10" fill="#142228" stroke="rgba(255,255,255,0.14)"/>
+              <text x="194" y="42" text-anchor="middle" fill="#D4DCDC" font-size="11" font-family="Inter, sans-serif">CV Distribusi</text>
+
+              <rect x="146" y="154" width="96" height="40" rx="10" fill="#142228" stroke="rgba(255,255,255,0.14)"/>
+              <text x="194" y="178" text-anchor="middle" fill="#D4DCDC" font-size="11" font-family="Inter, sans-serif">UD Kemasan</text>
+
+              <rect x="18" y="154" width="96" height="40" rx="10" fill="#142228" stroke="rgba(255,255,255,0.14)"/>
+              <text x="66" y="178" text-anchor="middle" fill="#D4DCDC" font-size="11" font-family="Inter, sans-serif">PT Ekspedisi</text>
+
+              <path d="M114 38 H146" stroke="#4ECDC4" stroke-width="1.5"/>
+              <path d="M194 58 V154" stroke="#4ECDC4" stroke-width="1.5"/>
+              <path d="M146 174 H114" stroke="#4ECDC4" stroke-width="1.5"/>
+              <path d="M66 154 V58" stroke="#4ECDC4" stroke-width="1.5"/>
+
+              <circle cx="130" cy="106" r="34" fill="#0A1215" stroke="#4ECDC4" stroke-width="1.5"/>
+              <text x="130" y="102" text-anchor="middle" fill="#4ECDC4" font-size="13" font-weight="600" font-family="DM Sans, sans-serif">$150</text>
+              <text x="130" y="117" text-anchor="middle" fill="#94A3A6" font-size="10" font-family="Inter, sans-serif">net only</text>
+            </svg>
+            <div style="font-size: 12px; color: #94A3A6;" class="tnum">Gross $3,700 · Net $150 · 24.67x</div>
+          </article>
+
+          <!-- Card 2 (Slot 2B): LIVE Interactive Preset Netting Widget wired to Backend API -->
+          <article class="f-card f-card-widget reveal-slide-x" style="--d: 1">
+            <div>
+              <h3 class="type-h3">Preview live netting</h3>
+              <p class="f-card-sub">Switch real SEA supply-chain loops and trigger atomic clearing via the live API.</p>
+
+              <div class="preset-tabs" role="tablist" aria-label="SME supply chain presets">
+                <button class="preset-tab" role="tab" aria-selected="true" data-preset="0">Jakarta</button>
+                <button class="preset-tab" role="tab" aria-selected="false" data-preset="1">Bandung</button>
+                <button class="preset-tab" role="tab" aria-selected="false" data-preset="2">Freight</button>
+              </div>
+
+              <div class="widget-readout">
+                <div class="widget-readout-label" id="widgetPresetName">Net Fiber residual</div>
+                <div class="widget-readout-num tnum" id="widgetNetVal">$150</div>
+                <div class="widget-delta-row tnum">
+                  <span id="widgetGrossVal">Gross $3,700</span>
+                  <span class="widget-delta-good" id="widgetSavedPct">95.95% cancelled</span>
+                </div>
+              </div>
+
+              <div style="display: flex; justify-content: center; gap: 8px;">
+                <button class="btn btn-dark" id="btnRunSettle" style="height: 36px; padding: 0 16px; font-size: 13px;">Clear cycle</button>
+                <button class="btn" id="btnRunRollback" style="height: 36px; padding: 0 14px; font-size: 13px; border: 1px solid rgba(17,22,24,0.14); color: #101415;">Test default</button>
+              </div>
+            </div>
+
+            <div class="widget-dock">
+              <div>
+                <div style="font-size: 11px; color: #94A3A6;" id="dockStatusLabel">API ready</div>
+                <div style="font-size: 15px; font-weight: 500;" class="tnum" id="dockCancelledVal">$3,550 freed</div>
+              </div>
+              <div class="dock-bar-wrap">
+                <div style="font-size: 11px; color: #4ECDC4; text-align: right;" class="tnum" id="dockRatioVal">24.67x</div>
+                <div class="dock-bar-track">
+                  <div class="dock-bar-fill" id="dockBarFill" style="width: 96%;"></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 3 (Slot 2C): Atomic Rollback Guard Visualization -->
+          <article class="f-card f-card-dark reveal-slide-x" style="--d: 2">
+            <div class="f-card-head">
+              <div>
+                <h3 class="type-h3">Avoid default risk</h3>
+                <p class="f-card-sub">If any single payer stalls, cancel_invoice returns every locked leg at $0 fee.</p>
+              </div>
+            </div>
+
+            <div class="risk-bars" aria-label="Atomic settlement comparison bars">
+              <div class="risk-col">
+                <div class="risk-bar risk-bar-neutral" style="height: 55%;">
+                  <span class="risk-pct tnum">100%</span>
+                  <span class="risk-lbl">TLC lock</span>
+                </div>
+              </div>
+              <div class="risk-col">
+                <div class="risk-bar risk-bar-danger" style="height: 88%;">
+                  <span class="risk-pct tnum" style="color: #F48A95;">22ms</span>
+                  <span class="risk-lbl">Rollback</span>
+                </div>
+              </div>
+              <div class="risk-col">
+                <div class="risk-bar risk-bar-safe" style="height: 70%;">
+                  <span class="risk-pct tnum" style="color: #4ECDC4;">$0</span>
+                  <span class="risk-lbl">Loss</span>
+                </div>
+              </div>
+            </div>
+
+            <div style="font-size: 12.5px; color: #94A3A6;" id="rollbackLiveNote">
+              Verified on CKB Testnet: 22ms cancel_invoice, 0 shannons fee.
+            </div>
+          </article>
+
+          <!-- Card 4 (Slot 2D): Pine-Teal Fee Compression Card -->
+          <article class="f-card f-card-pine reveal-slide-x" style="--d: 3">
+            <div>
+              <h3 class="type-h3">Cut gross wire fees</h3>
+              <p class="f-card-sub">Banks charge 2.5% on full gross volume. NetClear charges 0.15% on cancelled debt.</p>
+            </div>
+            <div style="margin: 24px 0;">
+              <div style="font-size: 12px; color: rgba(255,255,255,0.72);">Traditional gross wires</div>
+              <div style="font-family: var(--font-display); font-size: 28px; color: rgba(255,255,255,0.55); text-decoration: line-through;" class="tnum">$92.50</div>
+              <div style="font-size: 12px; color: #64E0D5; margin-top: 14px;">NetClear atomic cycle</div>
+              <div style="font-family: var(--font-display); font-size: 40px; font-weight: 500; color: #FFFFFF;" class="tnum">$5.33</div>
+            </div>
+            <div style="font-size: 12.5px; color: rgba(255,255,255,0.82);" class="tnum">$87.17 saved per weekly clearing cycle.</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SECTION 3: SUPPLY RING PROOFS (LIGHT — ASYMMETRIC ANCHOR + 3 VECTOR RING CARDS) ═══ -->
+    <section class="light-band rings-section" id="rings" data-reveal>
+      <div class="container">
+        <div class="rings-header">
+          <h2 class="type-h2" data-word-reveal>
+            <span class="strong-light">Verified clearing rings across real Southeast Asian trade loops</span>
+          </h2>
+        </div>
+
+        <div class="rings-grid">
+          <!-- Left Pine Anchor Card -->
+          <div class="quote-anchor-card reveal-up" style="--d: 0">
+            <div class="quote-anchor-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <rect x="2" y="5" width="5" height="14" rx="1.5" fill="#FFFFFF" opacity="0.55"/>
+                <rect x="9.5" y="3" width="5" height="18" rx="1.5" fill="#4ECDC4"/>
+                <rect x="17" y="7" width="5" height="10" rx="1.5" fill="#FFFFFF"/>
+              </svg>
+            </div>
+            <p class="quote-anchor-text">
+              Every participant keeps the exact same net balance before and after clearing, verified across 76 deterministic tests and live CKB Testnet channels.
+            </p>
+            <div class="quote-anchor-foot tnum">
+              <span>Σ net(p) = 0 invariant</span>
+              <span>76 / 76 tests pass</span>
+            </div>
+          </div>
+
+          <!-- Right 3 Bespoke Ring Vector Cards + Control Pocket -->
+          <div class="rings-right">
+            <div class="ring-cards-row">
+              <!-- Slot 3A: Jakarta F&B Ring -->
+              <article class="ring-proof-card reveal-up" style="--d: 1">
+                <div class="ring-svg-box">
+                  <svg viewBox="0 0 200 170" fill="none" role="img" aria-label="Jakarta F&B 4-node supply chain ring">
+                    <circle cx="100" cy="85" r="56" stroke="#184744" stroke-opacity="0.18" stroke-width="2" stroke-dasharray="4 4"/>
+                    <circle cx="100" cy="29" r="9" fill="#101415"/>
+                    <circle cx="156" cy="85" r="9" fill="#184744"/>
+                    <circle cx="100" cy="141" r="9" fill="#184744"/>
+                    <circle cx="44" cy="85" r="9" fill="#4ECDC4"/>
+                    <text x="100" y="82" text-anchor="middle" fill="#101415" font-family="DM Sans, sans-serif" font-size="16" font-weight="500">95.95%</text>
+                    <text x="100" y="99" text-anchor="middle" fill="#555E61" font-family="Inter, sans-serif" font-size="10.5">$3,700 -> $150</text>
+                  </svg>
+                </div>
+                <div>
+                  <div class="ring-meta-title">Jakarta F&amp;B ring</div>
+                  <div class="ring-meta-sub tnum">4 SMEs · 24.67x compression</div>
+                </div>
+              </article>
+
+              <!-- Slot 3B: Bandung Textile Zero-Cash Ring -->
+              <article class="ring-proof-card reveal-up" style="--d: 2">
+                <div class="ring-svg-box">
+                  <svg viewBox="0 0 200 170" fill="none" role="img" aria-label="Bandung textile 3-node zero-cash ring">
+                    <polygon points="100,26 154,126 46,126" stroke="#2A8C82" stroke-width="1.8" fill="rgba(78,205,196,0.08)"/>
+                    <circle cx="100" cy="26" r="9" fill="#101415"/>
+                    <circle cx="154" cy="126" r="9" fill="#184744"/>
+                    <circle cx="46" cy="126" r="9" fill="#4ECDC4"/>
+                    <text x="100" y="93" text-anchor="middle" fill="#101415" font-family="DM Sans, sans-serif" font-size="16" font-weight="500">100%</text>
+                    <text x="100" y="109" text-anchor="middle" fill="#555E61" font-family="Inter, sans-serif" font-size="10.5">$2,400 -> $0 net</text>
+                  </svg>
+                </div>
+                <div>
+                  <div class="ring-meta-title">Bandung textile loop</div>
+                  <div class="ring-meta-sub tnum">3 workshops · Zero-cash clear</div>
+                </div>
+              </article>
+
+              <!-- Slot 3C: SEA Cross-Border Freight Ring -->
+              <article class="ring-proof-card reveal-up" style="--d: 3">
+                <div class="ring-svg-box">
+                  <svg viewBox="0 0 200 170" fill="none" role="img" aria-label="SEA cross-border freight corridor ring">
+                    <path d="M40 120 Q100 20 160 120 Q100 148 40 120 Z" stroke="#184744" stroke-width="1.8" fill="rgba(24,71,68,0.06)"/>
+                    <circle cx="40" cy="120" r="9" fill="#101415"/>
+                    <circle cx="100" cy="48" r="9" fill="#4ECDC4"/>
+                    <circle cx="160" cy="120" r="9" fill="#184744"/>
+                    <text x="100" y="98" text-anchor="middle" fill="#101415" font-family="DM Sans, sans-serif" font-size="16" font-weight="500">94.12%</text>
+                    <text x="100" y="114" text-anchor="middle" fill="#555E61" font-family="Inter, sans-serif" font-size="10.5">$8,500 -> $500</text>
+                  </svg>
+                </div>
+                <div>
+                  <div class="ring-meta-title">SEA freight corridor</div>
+                  <div class="ring-meta-sub tnum">JKT · SIN · PEN · 17.0x</div>
+                </div>
+              </article>
+            </div>
+
+            <div class="rings-control-pocket">
+              <p class="rings-pocket-copy">
+                Pre-seeded SME loops are served live from <code style="font-size: 12px;">/api/judge/presets</code> and verified with exact integer-cent math.
+              </p>
+              <a href="#features" class="btn btn-dark" style="height: 36px; padding: 0 16px; font-size: 13px;">Test presets</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SECTION 4: ASYMMETRIC 3-COL EDITORIAL + BENTO (LIGHT) ═══ -->
+    <section class="light-band core-section" id="architecture" data-reveal>
+      <div class="container">
+        <div class="core-grid">
+          <!-- Col 1: Editorial + Flush Bottom Copy -->
+          <div class="core-editorial">
+            <div>
+              <h2 class="type-h2" data-word-reveal>
+                <span class="dim-light">At the core of NetClear is</span>
+                <span class="strong-light"> deterministic math and atomic settlement</span>
+              </h2>
+              <div class="core-actions reveal-up" style="--d: 1">
+                <a href="https://github.com/GreatSage-dev/netclear/blob/main/docs/TESTNET_PROOF.md" target="_blank" rel="noreferrer" class="btn btn-dark">Inspect testnet proof</a>
+                <span class="core-devby">Built on Nervos Fiber v0.10.1</span>
+              </div>
+            </div>
+
+            <div class="core-bottom-copy reveal-up" style="--d: 2">
+              <p>
+                NetClear never holds SME funds in a custodial bank account. The coordinator computes minimal net transfers in exact integer cents, then binds all net legs to one CSPRNG SHA-256 payment hash.
+              </p>
+              <p>
+                Every settlement receipt reports honest execution mode (live_testnet or local_protocol_sim) with zero mocked numbers.
+              </p>
+            </div>
+          </div>
+
+          <!-- Col 2: Concentric Liquidity Rings (Orbiting Node) + Liquidity Delta KPI -->
+          <div class="bento-col">
+            <!-- Slot 4A -->
+            <div class="bento-dark-radar reveal-up" style="--d: 1">
+              <div class="orbit-wrap">
+                <svg viewBox="0 0 210 210" width="210" height="210" fill="none" aria-hidden="true">
+                  <circle cx="105" cy="105" r="94" stroke="rgba(78,205,196,0.16)" stroke-width="1"/>
+                  <circle cx="105" cy="105" r="64" stroke="rgba(78,205,196,0.24)" stroke-width="1"/>
+                  <circle cx="105" cy="105" r="34" fill="rgba(78,205,196,0.12)" stroke="rgba(78,205,196,0.5)" stroke-width="1.2"/>
+                  <text x="105" y="25" text-anchor="middle" fill="#94A3A6" font-size="10.5" font-family="Inter, sans-serif">$3,700 gross</text>
+                  <text x="105" y="55" text-anchor="middle" fill="#D4DCDC" font-size="10.5" font-family="Inter, sans-serif">$3,550 cancelled</text>
+                  <text x="105" y="109" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="600" font-family="DM Sans, sans-serif">$150</text>
+                </svg>
+                <div class="orbit-spinner" aria-hidden="true">
+                  <svg viewBox="0 0 126 126" width="126" height="126" fill="none">
+                    <circle cx="63" cy="2" r="4.5" fill="#FFFFFF"/>
+                    <circle cx="63" cy="2" r="9" fill="#4ECDC4" fill-opacity="0.35"/>
+                  </svg>
+                </div>
+              </div>
+              <div style="font-size: 12px; color: #94A3A6;" class="tnum">Concentric liquidity compression</div>
+            </div>
+
+            <!-- Slot 4B -->
+            <div class="bento-light-card reveal-up" style="--d: 2">
+              <div class="kpi-head-row">
+                <div class="kpi-big tnum">-95.95%</div>
+                <div style="font-size: 12.5px; color: var(--ink-light-secondary); text-align: right;">Cash required<br/>to settle loop</div>
+              </div>
+              <svg viewBox="0 0 260 96" fill="none" style="margin: 18px 0 10px;" aria-label="Gross vs net settlement volume bars">
+                <line x1="0" y1="84" x2="260" y2="84" stroke="rgba(17,22,24,0.08)" stroke-dasharray="3 3"/>
+                <rect x="28" y="12" width="76" height="72" rx="8" fill="#DCE3E6"/>
+                <text x="66" y="48" text-anchor="middle" fill="#555E61" font-size="11" font-family="Inter, sans-serif">$3,700</text>
+                <rect x="148" y="64" width="76" height="20" rx="6" fill="#2A8C82"/>
+                <text x="186" y="57" text-anchor="middle" fill="#184744" font-size="11" font-weight="600" font-family="Inter, sans-serif">$150 net</text>
+              </svg>
+              <div style="font-size: 13.5px; color: var(--ink-light-primary); font-weight: 500;">
+                Capital stays with the business instead of sitting in bank wires.
+              </div>
+            </div>
+          </div>
+
+          <!-- Col 3: Live Protocol Console Preview + Hold-Invoice Sequence SVG -->
+          <div class="bento-col">
+            <!-- Slot 4C -->
+            <div class="bento-light-card reveal-up" style="--d: 2">
+              <div>
+                <h3 class="type-h3">Live fnn v0.10.1 trace</h3>
+                <p class="f-card-sub">Verified against real CKB Testnet nodes.</p>
+              </div>
+              <div class="mini-console tnum" style="margin-top: 16px;">
+                <div class="console-row">
+                  <span><span class="status-dot" style="background:#4ECDC4;"></span>new_invoice</span>
+                  <span style="color:#555E61;">sha256 hold</span>
+                </div>
+                <div class="console-row">
+                  <span><span class="status-dot" style="background:#D49B42;"></span>send_payment</span>
+                  <span style="color:#555E61;">TLC Accepted</span>
+                </div>
+                <div class="console-row">
+                  <span><span class="status-dot" style="background:#4ECDC4;"></span>settle_invoice</span>
+                  <span style="color:#184744; font-weight:600;">Paid · 8ms</span>
+                </div>
+                <div class="console-row">
+                  <span><span class="status-dot" style="background:#D94B5A;"></span>cancel_invoice</span>
+                  <span style="color:#555E61;">22ms · 0 fee</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Slot 4D: Atomic Hold-Invoice Sequence Diagram (Replaces office meeting photo) -->
+            <div class="bento-dark-radar reveal-up" style="--d: 3; min-height: 230px; align-items: stretch;">
+              <div style="font-size: 13px; font-weight: 500;">Shared-preimage atomic sequence</div>
+              <svg viewBox="0 0 280 140" fill="none" style="margin-top: 12px;" role="img" aria-label="CSPRNG preimage shared across Fiber Hold Invoices">
+                <rect x="8" y="14" width="84" height="32" rx="8" fill="#0B1315" stroke="#4ECDC4" stroke-opacity="0.5"/>
+                <text x="50" y="34" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-family="Inter, sans-serif">CSPRNG s</text>
+
+                <path d="M92 30 H128" stroke="#4ECDC4" stroke-width="1.5"/>
+                <rect x="128" y="14" width="144" height="32" rx="8" fill="#0B1315" stroke="rgba(255,255,255,0.16)"/>
+                <text x="200" y="34" text-anchor="middle" fill="#4ECDC4" font-size="10.5" font-family="Inter, sans-serif">H = sha256(s)</text>
+
+                <path d="M200 46 V68 M72 68 H248 M72 68 V84 M160 68 V84 M248 68 V84" stroke="rgba(255,255,255,0.28)" stroke-width="1.2"/>
+                <rect x="40" y="84" width="64" height="28" rx="7" fill="#184744"/>
+                <text x="72" y="102" text-anchor="middle" fill="#FFFFFF" font-size="10" font-family="Inter, sans-serif">Leg 1 $50</text>
+                <rect x="128" y="84" width="64" height="28" rx="7" fill="#184744"/>
+                <text x="160" y="102" text-anchor="middle" fill="#FFFFFF" font-size="10" font-family="Inter, sans-serif">Leg 2 $50</text>
+                <rect x="216" y="84" width="64" height="28" rx="7" fill="#184744"/>
+                <text x="248" y="102" text-anchor="middle" fill="#FFFFFF" font-size="10" font-family="Inter, sans-serif">Leg 3 $50</text>
+              </svg>
+              <div style="font-size: 12px; color: #94A3A6;">Secret s reveals only when 100% of net legs are Accepted.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SECTION 5: FULL-BLEED DARK CURSOR-SPOTLIGHT INTERLUDE ═══ -->
+    <section class="spotlight-band" id="spotlight" data-reveal>
+      <div class="spotlight-orb" id="spotlightOrb" aria-hidden="true"></div>
+      <div class="spotlight-inner">
+        <div class="hub-medallion reveal-up" style="--d: 0" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="5" width="5" height="14" rx="1.5" fill="#94A3A6"/>
+            <rect x="9.5" y="3" width="5" height="18" rx="1.5" fill="#4ECDC4"/>
+            <rect x="17" y="7" width="5" height="10" rx="1.5" fill="#FFFFFF"/>
+          </svg>
+        </div>
+
+        <h2 class="type-display" data-word-reveal>
+          <span class="dim-dark">Fiber Hold Invoices:</span>
+          <span class="strong-dark"> multi-party settlement that clears together or refunds at zero fee</span>
+        </h2>
+
+        <p class="hero-sub reveal-up" style="--d: 2">
+          Built on Nervos CKB payment channels so regional SMEs get institutional DTCC-style netting without waiting days or surrendering custody.
+        </p>
+
+        <div class="hero-cta-row reveal-up" style="--d: 3">
+          <a href="#features" class="btn btn-white">Run live clearing</a>
+          <a href="https://testnet.explorer.nervos.org/transaction/0xd291b05664f3a66d019011612064cd39c942bce2d3c198f6694ca8d309d2bbd2" target="_blank" rel="noreferrer" class="btn btn-link-dark">
+            View CKB Testnet channel
+            <svg class="chev" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SECTION 6: DARK HUB-AND-SPOKE CRYPTOGRAPHIC BENTO ═══ -->
+    <section class="toolkit-band" id="toolkit" data-reveal>
+      <div class="container">
+        <div class="toolkit-header">
+          <h2 class="type-h2" data-word-reveal>
+            <span class="strong-dark">A clearing engine built on verifiable invariants</span>
+          </h2>
+          <p class="toolkit-aside reveal-up" style="--d: 1">
+            Every settlement is backed by deterministic integer arithmetic, CSPRNG preimage security, and automated verification tests.
+          </p>
+        </div>
+
+        <div class="hub-bento">
+          <!-- Left Top (Slot 6A/6B) -->
+          <article class="dark-card reveal-up" style="--d: 0">
+            <div>
+              <div style="font-size: 12.5px; color: #4ECDC4;">Conservation invariant</div>
+              <div class="dark-card-kpi tnum">Σ net = 0</div>
+            </div>
+            <p class="dark-card-meta">50 seeded property-based fuzz graphs verify zero floating-point drift on every ledger run.</p>
+          </article>
+
+          <!-- Center Anchor Monolith (Slot 6D) -->
+          <article class="dark-card dark-card-center reveal-up" style="--d: 1">
+            <div class="hub-medallion" style="margin-bottom: 20px;" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+                <rect x="2" y="5" width="5" height="14" rx="1.5" fill="#94A3A6"/>
+                <rect x="9.5" y="3" width="5" height="18" rx="1.5" fill="#4ECDC4"/>
+                <rect x="17" y="7" width="5" height="10" rx="1.5" fill="#FFFFFF"/>
+              </svg>
+            </div>
+            <h3 class="type-h3">Shared-preimage clearing hub</h3>
+            <p class="dark-card-meta" style="max-width: 280px;">
+              Coordinator generates 32-byte CSPRNG secret s and releases it only when 100% of net payers lock TLCs.
+            </p>
+            <div style="margin-top: 20px; font-size: 12.5px; color: #4ECDC4;" class="tnum" id="liveHealthMode">
+              Checking backend health...
+            </div>
+          </article>
+
+          <!-- Right Top (Slot 6E) -->
+          <article class="dark-card reveal-up" style="--d: 2">
+            <div>
+              <div style="font-size: 12.5px; color: #4ECDC4;">Live testnet speed</div>
+              <div class="dark-card-kpi tnum">8ms settle</div>
+            </div>
+            <p class="dark-card-meta">Measured on real fnn v0.10.1 ChannelReady CKB Testnet nodes with 0 shannons fee.</p>
+          </article>
+
+          <!-- Left Bottom (Slot 6C) -->
+          <article class="dark-card reveal-up" style="--d: 2">
+            <div>
+              <div style="font-size: 12.5px; color: #94A3A6;">Zero-custody clearing</div>
+              <h3 class="type-h3" style="margin-top: 8px;">Funds stay in peer channels</h3>
+            </div>
+            <p class="dark-card-meta">No pooled bank account, no counterparty credit float, and strict TLC expiry buffers.</p>
+          </article>
+
+          <!-- Right Bottom (Slot 6F/6G) -->
+          <article class="dark-card reveal-up" style="--d: 3">
+            <div>
+              <div style="font-size: 12.5px; color: #F48A95;">Atomic default protection</div>
+              <div class="dark-card-kpi tnum">22ms rollback</div>
+            </div>
+            <p class="dark-card-meta">Stalled leg triggers cancel_invoice across every peer with $0 on-chain penalty.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SECTION 7 & 8: INSET DARK CTA BANNER + HONEST PROTOCOL STACK MARQUEE ═══ -->
+    <section class="closing-light-band" data-reveal>
+      <div class="container">
+        <div class="cta-banner reveal-up" style="--d: 0">
+          <div>
+            <h2 class="type-h2" data-word-reveal>
+              <span class="strong-dark">Clear your next supplier cycle with NetClear</span>
+            </h2>
+            <p class="hero-sub" style="margin: 14px 0 0; text-align: left;">
+              Test live multilateral netting, inspect the 76-test suite, and verify our on-chain CKB Testnet channel.
+            </p>
+            <div class="hero-cta-row" style="justify-content: flex-start;">
+              <a href="#features" class="btn btn-white">Try live clearing</a>
+              <a href="https://github.com/GreatSage-dev/netclear" target="_blank" rel="noreferrer" class="btn btn-ghost-dark">Explore repository</a>
+            </div>
+          </div>
+
+          <!-- Slot 7A: Illuminated Emblem Over Ascending Fiber-Optic Light Beams -->
+          <div class="cta-beams-wrap" aria-hidden="true">
+            <svg viewBox="0 0 320 220" width="320" height="220" fill="none">
+              <defs>
+                <radialGradient id="ctaGlow" cx="50%" cy="38%" r="48%">
+                  <stop offset="0%" stop-color="#4ECDC4" stop-opacity="0.34"/>
+                  <stop offset="100%" stop-color="#4ECDC4" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <circle cx="160" cy="84" r="96" fill="url(#ctaGlow)"/>
+              <g stroke="#4ECDC4" stroke-width="1.2" stroke-opacity="0.55">
+                <path class="beam-line" d="M84 220 Q118 150 144 96"/>
+                <path class="beam-line" d="M122 220 Q140 155 154 96" style="animation-delay: -0.6s"/>
+                <path class="beam-line" d="M160 220 V96" style="animation-delay: -1.2s"/>
+                <path class="beam-line" d="M198 220 Q180 155 166 96" style="animation-delay: -1.8s"/>
+                <path class="beam-line" d="M236 220 Q202 150 176 96" style="animation-delay: -2.4s"/>
+              </g>
+              <rect x="128" y="34" width="64" height="64" rx="16" fill="#101B1E" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/>
+              <rect x="143" y="51" width="8" height="30" rx="2" fill="#94A3A6"/>
+              <rect x="156" y="45" width="8" height="42" rx="2" fill="#4ECDC4"/>
+              <rect x="169" y="57" width="8" height="18" rx="2" fill="#FFFFFF"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Slot 8A: Honest Protocol Stack Marquee (Zero Fake Customer Logos) -->
+        <div class="stack-strip">
+          <div>
+            <div class="stack-strip-label">Verified protocol stack</div>
+            <div class="stack-strip-sub">Built natively on Nervos CKB and Fiber Network</div>
+          </div>
+          <div class="marquee-viewport" aria-label="Technology stack">
+            <div class="marquee-track">
+              <span class="stack-item">Nervos CKB Testnet</span>
+              <span class="stack-item">Fiber Network fnn v0.10.1</span>
+              <span class="stack-item">SHA-256 Hold Invoices</span>
+              <span class="stack-item">CSPRNG Shared Preimage</span>
+              <span class="stack-item">Integer-Cent Ledger</span>
+              <span class="stack-item">CSV Batch Import</span>
+              <!-- Duplicate track for seamless loop -->
+              <span class="stack-item" aria-hidden="true">Nervos CKB Testnet</span>
+              <span class="stack-item" aria-hidden="true">Fiber Network fnn v0.10.1</span>
+              <span class="stack-item" aria-hidden="true">SHA-256 Hold Invoices</span>
+              <span class="stack-item" aria-hidden="true">CSPRNG Shared Preimage</span>
+              <span class="stack-item" aria-hidden="true">Integer-Cent Ledger</span>
+              <span class="stack-item" aria-hidden="true">CSV Batch Import</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ═══ SECTION 9: DEEP OBSIDIAN FOOTER + GIANT WATERMARK MARQUEE ═══ -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="#top" class="brand-lockup">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="2" y="5" width="5" height="14" rx="1.5" fill="currentColor" opacity="0.55"/>
+              <rect x="9.5" y="3" width="5" height="18" rx="1.5" fill="#4ECDC4"/>
+              <rect x="17" y="7" width="5" height="10" rx="1.5" fill="currentColor"/>
+            </svg>
+            <span>NetClear</span>
+          </a>
+          <p class="footer-lead">Cancel circular SME debt by moving only the net balance.</p>
+          <div class="hero-cta-row" style="justify-content: flex-start; margin-top: 20px;">
+            <a href="#features" class="btn btn-white" style="height: 36px; padding: 0 16px;">Try live clearing</a>
+            <a href="https://github.com/GreatSage-dev/netclear" target="_blank" rel="noreferrer" class="btn btn-ghost-dark" style="height: 36px; padding: 0 16px;">GitHub</a>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="footer-col-title">Protocol</h4>
+          <ul class="footer-col-list">
+            <li><a href="#features">Live netting widget</a></li>
+            <li><a href="#rings">Supply-chain rings</a></li>
+            <li><a href="#architecture">Hold-Invoice sequence</a></li>
+            <li><a href="#toolkit">Protocol invariants</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-col-title">Verification</h4>
+          <ul class="footer-col-list">
+            <li><a href="https://github.com/GreatSage-dev/netclear/blob/main/docs/TESTNET_PROOF.md" target="_blank" rel="noreferrer">Live testnet receipts</a></li>
+            <li><a href="https://testnet.explorer.nervos.org/transaction/0xd291b05664f3a66d019011612064cd39c942bce2d3c198f6694ca8d309d2bbd2" target="_blank" rel="noreferrer">CKB Explorer channel tx</a></li>
+            <li><a href="/api/health" target="_blank" rel="noreferrer">Backend health API</a></li>
+            <li><a href="/api/judge/presets" target="_blank" rel="noreferrer">Presets JSON</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-col-title">Hackathon</h4>
+          <ul class="footer-col-list">
+            <li><a href="https://github.com/GreatSage-dev/netclear" target="_blank" rel="noreferrer">Source repository</a></li>
+            <li><a href="https://github.com/nervosnetwork/fiber/releases/tag/v0.10.1" target="_blank" rel="noreferrer">Fiber fnn v0.10.1</a></li>
+            <li><a href="https://talk.nervos.org/t/show-me-the-use-case-fiber-network-product-hackathon-announcement/11371" target="_blank" rel="noreferrer">Fiber Product Hackathon</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slot 9A: Giant Low-Contrast Watermark Marquee -->
+    <div class="footer-watermark-wrap" aria-hidden="true">
+      <div class="footer-watermark-track">
+        <span class="footer-watermark-text">NetClear Multilateral Clearing</span>
+        <span class="footer-watermark-text">NetClear Multilateral Clearing</span>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="footer-legal">
+        <span>NetClear · Show Me the Use Case: Fiber Network Product Hackathon</span>
+        <span>Built on Nervos CKB Testnet &amp; Fiber fnn v0.10.1</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
