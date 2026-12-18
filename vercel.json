@@ -1,13 +1,8 @@
 {
   "version": 2,
-  "functions": {
-    "api/index.mjs": {
-      "includeFiles": "data/**"
-    }
-  },
+  "outputDirectory": "public",
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index.mjs" },
-    { "source": "/dashboard", "destination": "/dashboard.html" },
-    { "source": "/", "destination": "/index.html" }
+    { "source": "/dashboard", "destination": "/dashboard.html" }
   ]
 }

@@ -2,7 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import presetsData from '../data/presets.json' with { type: 'json' };
+import { PRESETS as presetsData } from './presets-data.mjs';
 import { computeNetting } from './netting.mjs';
 import { createFiberAdapter } from './fiber.mjs';
 import { ClearingCoordinator } from './coordinator.mjs';

@@ -1,4 +1,4 @@
-import fxFallbackData from '../data/fx-cache.json' with { type: 'json' };
+import { FX_FALLBACK as fxFallbackData } from './fx-fallback.mjs';
 
 const CURRENCIES = ['USD', 'IDR', 'SGD', 'MYR', 'PHP', 'NGN'];
 
