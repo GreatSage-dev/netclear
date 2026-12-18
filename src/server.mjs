@@ -70,7 +70,7 @@ export function createApp({ fiberAdapter = createFiberAdapter(), allowFxNetwork 
     status: 'OPEN'
   }));
 
-  const server = http.createServer(async (req, res) => {
+  const handleRequest = async (req, res) => {
     if (req.method === 'OPTIONS') return sendJson(res, 204, {});
 
     const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
@@ -225,9 +225,10 @@ export function createApp({ fiberAdapter = createFiberAdapter(), allowFxNetwork 
       const status = /not found/i.test(msg) ? 404 : /invalid|must|required|atomic guard|cannot|self-invoice|empty|too large/i.test(msg) ? 400 : 500;
       return sendJson(res, status, { error: msg });
     }
-  });
+  };
 
-  return { server, coordinator };
+  const server = http.createServer(handleRequest);
+  return { server, coordinator, handleRequest };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
