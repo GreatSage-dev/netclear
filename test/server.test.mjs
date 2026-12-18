@@ -89,6 +89,17 @@ test('HTTP E2E: health, FX cache, presets, Two-Stroke settle & default rollback'
     assert.equal(rolled.status, 200);
     assert.equal(rolled.data.status, 'ROLLED_BACK');
     assert.ok(rolled.data.legs.every((l) => l.status === 'Cancelled'));
+
+    // Security headers present on API and static routes
+    const healthRaw = await fetch(`${srv.baseUrl}/api/health`);
+    assert.equal(healthRaw.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(healthRaw.headers.get('x-frame-options'), 'DENY');
+    assert.equal(healthRaw.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
+
+    const dashRaw = await fetch(`${srv.baseUrl}/dashboard`);
+    assert.equal(dashRaw.status, 200);
+    assert.equal(dashRaw.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(dashRaw.headers.get('x-frame-options'), 'DENY');
   } finally {
     await srv.close();
   }

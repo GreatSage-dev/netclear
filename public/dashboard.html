@@ -12,7 +12,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Left Navigation Panel (Real B2B Workflow Tabs) -->
+    <!-- Left Navigation Panel -->
     <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
       <div>
         <div class="brand-row">
@@ -28,19 +28,19 @@
 
         <div class="nav-section-label">Clearing</div>
         <nav class="sidebar-nav" role="tablist" aria-label="Workspace views">
-          <button class="nav-item" role="tab" aria-selected="true" data-tab="invoices">
+          <button class="nav-item" role="tab" id="tab-invoices" aria-controls="panel-invoices" aria-selected="true" data-tab="invoices">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
             <span>Open invoices</span>
           </button>
-          <button class="nav-item" role="tab" aria-selected="false" data-tab="clearing">
+          <button class="nav-item" role="tab" id="tab-clearing" aria-controls="panel-clearing" aria-selected="false" data-tab="clearing">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M8 12h8M12 8v8"/></svg>
             <span>Active clearing</span>
           </button>
-          <button class="nav-item" role="tab" aria-selected="false" data-tab="history">
+          <button class="nav-item" role="tab" id="tab-history" aria-controls="panel-history" aria-selected="false" data-tab="history">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
             <span>Settlement history</span>
           </button>
-          <button class="nav-item" role="tab" aria-selected="false" data-tab="node">
+          <button class="nav-item" role="tab" id="tab-node" aria-controls="panel-node" aria-selected="false" data-tab="node">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z"/><path d="M9 12l2 2 4-4"/></svg>
             <span>Fiber node</span>
           </button>
@@ -88,8 +88,8 @@
         </div>
       </header>
 
-      <!-- ═══ TAB 1: OPEN INVOICES (REAL AP/AR LEDGER) ═══ -->
-      <section class="tab-panel active" id="panel-invoices" role="tabpanel">
+      <!-- Tab 1: Open invoices -->
+      <section class="tab-panel active" id="panel-invoices" role="tabpanel" aria-labelledby="tab-invoices">
         <div class="kpi-grid">
           <div class="card">
             <div class="kpi-label">Open payables volume</div>
@@ -120,10 +120,8 @@
                   <option value="bandung-textile-zero-cash">Bandung Textile ($2,400 -> $0)</option>
                   <option value="sea-cross-border-freight">SEA Freight ($8,500 -> $500)</option>
                 </select>
-                <label class="btn btn-secondary" style="height:32px;padding:0 12px;font-size:12.5px;cursor:pointer;">
-                  Upload CSV
-                  <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none;" />
-                </label>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnUploadCsv">Upload CSV</button>
+                <input type="file" id="csvFileInput" accept=".csv,text/csv" class="sr-only" tabindex="-1" aria-hidden="true" />
               </div>
             </div>
 
@@ -166,21 +164,21 @@
                 </div>
                 <div>
                   <label class="form-label" for="invDue">Due date</label>
-                  <input class="input-clean tnum" id="invDue" type="date" value="2026-12-25" />
+                  <input class="input-clean tnum" id="invDue" type="date" />
                 </div>
               </div>
               <div>
                 <label class="form-label" for="invMemo">Reference / Memo</label>
                 <input class="input-clean" id="invMemo" type="text" placeholder="Batch #42 or PO number" />
               </div>
-              <button class="btn btn-primary" type="submit" style="margin-top:4px;">Add to ledger</button>
+              <button class="btn btn-secondary" id="btnAddInvoice" type="submit" style="margin-top:4px;">Add to ledger</button>
             </form>
           </div>
         </div>
       </section>
 
-      <!-- ═══ TAB 2: ACTIVE CLEARING (REAL MULTI-PARTY SETTLEMENT ROOM) ═══ -->
-      <section class="tab-panel" id="panel-clearing" role="tabpanel">
+      <!-- Tab 2: Active clearing -->
+      <section class="tab-panel" id="panel-clearing" role="tabpanel" aria-labelledby="tab-clearing">
         <div class="workbench-grid">
           <div class="card">
             <div class="card-head">
@@ -251,8 +249,8 @@
         </div>
       </section>
 
-      <!-- ═══ TAB 3: SETTLEMENT HISTORY (EXPORTABLE RECEIPTS) ═══ -->
-      <section class="tab-panel" id="panel-history" role="tabpanel">
+      <!-- Tab 3: Settlement history -->
+      <section class="tab-panel" id="panel-history" role="tabpanel" aria-labelledby="tab-history">
         <div class="card">
           <div class="card-head">
             <h2 class="card-title">Completed &amp; cancelled clearing runs</h2>
@@ -282,8 +280,8 @@
         </div>
       </section>
 
-      <!-- ═══ TAB 4: FIBER NODE (LIVE CHANNELS & TESTNET PROOF) ═══ -->
-      <section class="tab-panel" id="panel-node" role="tabpanel">
+      <!-- Tab 4: Fiber node -->
+      <section class="tab-panel" id="panel-node" role="tabpanel" aria-labelledby="tab-node">
         <div class="workbench-grid">
           <div class="card">
             <div class="card-head">

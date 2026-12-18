@@ -22,13 +22,22 @@ const MIME_TYPES = {
   '.png': 'image/png'
 };
 
+const SECURITY_HEADERS = {
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'strict-origin-when-cross-origin'
+};
+
 function tryServeStatic(res, pathname) {
   const rel = pathname === '/' ? 'index.html' : pathname === '/dashboard' ? 'dashboard.html' : pathname.replace(/^\/+/, '');
   const fullPath = path.resolve(PUBLIC_DIR, rel);
   if (!fullPath.startsWith(PUBLIC_DIR + path.sep) && fullPath !== PUBLIC_DIR) return false;
   if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) return false;
   const ext = path.extname(fullPath).toLowerCase();
-  res.writeHead(200, { 'content-type': MIME_TYPES[ext] || 'application/octet-stream' });
+  res.writeHead(200, {
+    'content-type': MIME_TYPES[ext] || 'application/octet-stream',
+    ...SECURITY_HEADERS
+  });
   fs.createReadStream(fullPath).pipe(res);
   return true;
 }
@@ -39,7 +48,8 @@ function sendJson(res, status, data) {
     'content-type': 'application/json; charset=utf-8',
     'access-control-allow-origin': '*',
     'access-control-allow-methods': 'GET,POST,DELETE,OPTIONS',
-    'access-control-allow-headers': 'content-type'
+    'access-control-allow-headers': 'content-type',
+    ...SECURITY_HEADERS
   });
   res.end(body);
 }
@@ -230,6 +240,7 @@ export function createApp({ fiberAdapter = createFiberAdapter(), allowFxNetwork 
     } catch (err) {
       const msg = err?.message || 'internal error';
       const status = /not found/i.test(msg) ? 404 : /invalid|must|required|atomic guard|cannot|self-invoice|empty|too large/i.test(msg) ? 400 : 500;
+      if (status === 500) console.error('[netclear]', err);
       return sendJson(res, status, { error: msg });
     }
   };

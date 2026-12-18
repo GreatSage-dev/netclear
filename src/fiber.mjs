@@ -26,7 +26,8 @@ export class FiberRpcClient {
     const res = await fetch(targetUrl, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ jsonrpc: '2.0', id: this.reqId++, method, params: params ? [params] : [] })
+      body: JSON.stringify({ jsonrpc: '2.0', id: this.reqId++, method, params: params ? [params] : [] }),
+      signal: AbortSignal.timeout(8000)
     });
     if (!res.ok) throw new Error(`fnn RPC HTTP ${res.status} on ${method}`);
     const body = await res.json();

@@ -1,4 +1,40 @@
-// NetClear — Real Usable B2B SME Invoice Clearing Workflow (Zero Sandbox / Zero Mock)
+// NetClear — SME Invoice Clearing Workspace
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+async function apiFetch(url, options = {}) {
+  let res;
+  try {
+    res = await fetch(url, options);
+  } catch {
+    throw new Error('Network error — could not reach NetClear server.');
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || `Request failed (${res.status})`);
+  }
+  return data;
+}
+
+async function withBusy(btn, busyText, fn) {
+  if (!btn || btn.disabled) return fn();
+  const prevText = btn.textContent;
+  btn.disabled = true;
+  if (busyText) btn.textContent = busyText;
+  try {
+    return await fn();
+  } finally {
+    btn.textContent = prevText;
+    btn.disabled = false;
+  }
+}
 
 const TAB_META = {
   invoices: {
@@ -74,10 +110,14 @@ function switchTab(tabId) {
 }
 
 async function refreshInvoices() {
-  const res = await fetch('/api/invoices').then((r) => r.json());
-  state.invoices = res.invoices || [];
-  state.nettingSummary = res.nettingSummary;
-  renderInvoices();
+  try {
+    const res = await apiFetch('/api/invoices');
+    state.invoices = res.invoices || [];
+    state.nettingSummary = res.nettingSummary;
+    renderInvoices();
+  } catch (err) {
+    showFeedback('invoiceFeedback', err.message, false);
+  }
 }
 
 function renderInvoices() {
@@ -112,21 +152,27 @@ function renderInvoices() {
 
   tbody.innerHTML = state.invoices.map((inv) => `
     <tr>
-      <td class="mono">${inv.id}</td>
-      <td>${inv.from}</td>
-      <td>${inv.to}</td>
-      <td class="num-col tnum">${fmtMoney(inv.amountCents)}</td>
-      <td><span class="status-text ${inv.status === 'CLEARED' ? 'st-settled' : 'st-open'}">${inv.status}</span></td>
+      <td class="mono">${escapeHtml(inv.id)}</td>
+      <td>${escapeHtml(inv.from)}</td>
+      <td>${escapeHtml(inv.to)}</td>
+      <td class="num-col tnum">${escapeHtml(fmtMoney(inv.amountCents))}</td>
+      <td><span class="status-text ${inv.status === 'CLEARED' ? 'st-settled' : 'st-open'}">${escapeHtml(inv.status)}</span></td>
       <td class="num-col">
-        ${inv.status === 'OPEN' ? `<button class="btn btn-secondary" style="height:26px;padding:0 10px;font-size:12px;" data-del-inv="${inv.id}">Remove</button>` : '<span style="color:var(--ink-muted);">Cleared</span>'}
+        ${inv.status === 'OPEN' ? `<button class="btn btn-secondary btn-sm" data-del-inv="${escapeHtml(inv.id)}">Remove</button>` : '<span style="color:var(--ink-muted);">Cleared</span>'}
       </td>
     </tr>
   `).join('');
 
   tbody.querySelectorAll('[data-del-inv]').forEach((btn) => {
     btn.addEventListener('click', async () => {
-      await fetch(`/api/invoices/${btn.dataset.delInv}`, { method: 'DELETE' });
-      await refreshInvoices();
+      try {
+        await withBusy(btn, 'Removing...', async () => {
+          await apiFetch(`/api/invoices/${encodeURIComponent(btn.dataset.delInv)}`, { method: 'DELETE' });
+        });
+        await refreshInvoices();
+      } catch (err) {
+        showFeedback('invoiceFeedback', err.message, false);
+      }
     });
   });
 }
@@ -165,7 +211,7 @@ function renderDebtGraph(cycle) {
     return `
       <line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${stroke}" stroke-width="2.2"/>
       <rect x="${mx - 28}" y="${my - 10}" width="56" height="20" rx="6" fill="#0A0D0E" stroke="${stroke}" stroke-width="1"/>
-      <text x="${mx}" y="${my + 4}" text-anchor="middle" fill="#FFFFFF" font-size="10" font-family="Inter, sans-serif">${fmtMoney(leg.amountCents)}</text>
+      <text x="${mx}" y="${my + 4}" text-anchor="middle" fill="#FFFFFF" font-size="10" font-family="Inter, sans-serif">${escapeHtml(fmtMoney(leg.amountCents))}</text>
     `;
   }).join('');
 
@@ -179,7 +225,7 @@ function renderDebtGraph(cycle) {
     const anchor = isLeft ? 'end' : isRight ? 'start' : 'middle';
     return `
       <circle cx="${pt.x}" cy="${pt.y}" r="8" fill="#184744" stroke="#4ECDC4" stroke-width="1.5"/>
-      <text x="${tx}" y="${ty}" text-anchor="${anchor}" fill="#D4DCDC" font-size="10.5" font-family="Inter, sans-serif">${short}</text>
+      <text x="${tx}" y="${ty}" text-anchor="${anchor}" fill="#D4DCDC" font-size="10.5" font-family="Inter, sans-serif">${escapeHtml(short)}</text>
     `;
   }).join('');
 
@@ -227,8 +273,8 @@ function renderActiveClearing() {
 
   document.getElementById('activeAuditLog').innerHTML = cycle.auditLog.map((e) => `
     <li class="audit-item">
-      <div class="audit-head"><span>${e.event}</span><span class="tnum">${new Date(e.at).toLocaleTimeString()}</span></div>
-      <div>${e.detail}</div>
+      <div class="audit-head"><span>${escapeHtml(e.event)}</span><span class="tnum">${escapeHtml(new Date(e.at).toLocaleTimeString())}</span></div>
+      <div>${escapeHtml(e.detail)}</div>
     </li>
   `).join('');
 
@@ -243,14 +289,14 @@ function renderActiveClearing() {
     const shortInv = leg.invoiceAddress ? `${leg.invoiceAddress.slice(0, 18)}…${leg.invoiceAddress.slice(-8)}` : '—';
     return `
       <tr>
-        <td class="mono">${leg.legId}</td>
-        <td>${leg.from}</td>
-        <td>${leg.to}</td>
-        <td class="num-col tnum">${fmtMoney(leg.amountCents)}</td>
-        <td class="mono"><button class="btn btn-secondary" style="height:26px;padding:0 8px;font-size:11px;" data-copy-inv="${leg.invoiceAddress || ''}" title="Copy Fiber Hold Invoice">${shortInv}</button></td>
-        <td><span class="status-text st-${leg.status.toLowerCase()}">${leg.status}</span></td>
+        <td class="mono">${escapeHtml(leg.legId)}</td>
+        <td>${escapeHtml(leg.from)}</td>
+        <td>${escapeHtml(leg.to)}</td>
+        <td class="num-col tnum">${escapeHtml(fmtMoney(leg.amountCents))}</td>
+        <td class="mono"><button class="btn btn-secondary btn-sm" data-copy-inv="${escapeHtml(leg.invoiceAddress || '')}" title="Copy Fiber Hold Invoice">${escapeHtml(shortInv)}</button></td>
+        <td><span class="status-text st-${escapeHtml(leg.status.toLowerCase())}">${escapeHtml(leg.status)}</span></td>
         <td class="num-col">
-          ${canLock ? `<button class="btn btn-secondary" style="height:28px;padding:0 10px;font-size:12px;" data-lock-leg="${leg.legId}">Pay / Lock</button>` : '<span style="color:var(--ink-muted);">—</span>'}
+          ${canLock ? `<button class="btn btn-secondary btn-sm" data-lock-leg="${escapeHtml(leg.legId)}">Pay / Lock</button>` : '<span style="color:var(--ink-muted);">—</span>'}
         </td>
       </tr>
     `;
@@ -275,70 +321,97 @@ async function startClearingFromOpenInvoices() {
   const openOnly = state.invoices.filter((i) => i.status === 'OPEN');
   if (openOnly.length === 0) return showFeedback('invoiceFeedback', 'No open invoices to clear.', false);
 
-  const res = await fetch('/api/cycles', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({
-      title: `SME Clearing Run (${openOnly.length} invoices)`,
-      invoices: openOnly
-    })
-  });
-  const data = await res.json();
-  if (!res.ok) return showFeedback('invoiceFeedback', data.error, false);
-  state.activeCycle = data;
-  renderActiveClearing();
-  showFeedback('clearingFeedback', `Issued ${data.legs.length} Fiber Hold Invoice(s) under ${data.cycleId}.`, true);
-  switchTab('clearing');
+  const btn = document.getElementById('btnStartClearingTop');
+  try {
+    const data = await withBusy(btn, 'Starting...', () =>
+      apiFetch('/api/cycles', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          title: `SME Clearing Run (${openOnly.length} invoices)`,
+          invoices: openOnly
+        })
+      })
+    );
+    state.activeCycle = data;
+    renderActiveClearing();
+    showFeedback('clearingFeedback', `Issued ${data.legs.length} Fiber Hold Invoice(s) under ${data.cycleId}.`, true);
+    switchTab('clearing');
+  } catch (err) {
+    showFeedback('invoiceFeedback', err.message, false);
+  }
 }
 
 async function lockLeg(legId) {
   if (!state.activeCycle) return;
-  const res = await fetch(`/api/cycles/${state.activeCycle.cycleId}/lock`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(legId ? { legId } : {})
-  });
-  const data = await res.json();
-  if (!res.ok) return showFeedback('clearingFeedback', data.error, false);
-  state.activeCycle = data;
-  showFeedback('clearingFeedback', legId ? `Payment locked on ${legId} (TLC Accepted).` : 'All counterparty TLCs locked and Accepted in-flight.', true);
-  renderActiveClearing();
+  const btn = legId ? null : document.getElementById('btnLockAll');
+  try {
+    const data = await withBusy(btn, 'Locking...', () =>
+      apiFetch(`/api/cycles/${encodeURIComponent(state.activeCycle.cycleId)}/lock`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(legId ? { legId } : {})
+      })
+    );
+    state.activeCycle = data;
+    showFeedback('clearingFeedback', legId ? `Payment locked on ${legId} (TLC Accepted).` : 'All counterparty TLCs locked and Accepted in-flight.', true);
+    renderActiveClearing();
+  } catch (err) {
+    showFeedback('clearingFeedback', err.message, false);
+  }
 }
 
 async function settleActive() {
   if (!state.activeCycle) return;
-  const res = await fetch(`/api/cycles/${state.activeCycle.cycleId}/settle`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: '{}'
-  });
-  const data = await res.json();
-  if (!res.ok) return showFeedback('clearingFeedback', data.error, false);
-  state.activeCycle = data;
-  showFeedback('clearingFeedback', `Settled atomically in ${data.durationMs}ms — open invoices marked CLEARED.`, true);
-  renderActiveClearing();
-  await refreshInvoices();
-  await refreshNode();
+  const btn = document.getElementById('btnSettle');
+  try {
+    const data = await withBusy(btn, 'Settling...', () =>
+      apiFetch(`/api/cycles/${encodeURIComponent(state.activeCycle.cycleId)}/settle`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: '{}'
+      })
+    );
+    state.activeCycle = data;
+    showFeedback('clearingFeedback', `Settled atomically in ${data.durationMs}ms — open invoices marked CLEARED.`, true);
+    renderActiveClearing();
+    await refreshInvoices();
+    await refreshNode();
+  } catch (err) {
+    showFeedback('clearingFeedback', err.message, false);
+  }
 }
 
 async function cancelActive() {
   if (!state.activeCycle) return;
-  const res = await fetch(`/api/cycles/${state.activeCycle.cycleId}/rollback`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ reason: 'Cancelled before full counterparty funding', defaultingParty: state.activeCycle.legs[0]?.from })
-  });
-  const data = await res.json();
-  if (!res.ok) return showFeedback('clearingFeedback', data.error, false);
-  state.activeCycle = data;
-  showFeedback('clearingFeedback', `Cancelled all held Fiber invoices in ${data.durationMs}ms at $0 fee.`, false);
-  renderActiveClearing();
+  if (!window.confirm(`Cancel clearing run ${state.activeCycle.cycleId} and refund all held TLCs? This destroys the clearing secret and cannot be undone.`)) {
+    return;
+  }
+  const btn = document.getElementById('btnRollback');
+  try {
+    const data = await withBusy(btn, 'Cancelling...', () =>
+      apiFetch(`/api/cycles/${encodeURIComponent(state.activeCycle.cycleId)}/rollback`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ reason: 'Cancelled before full counterparty funding', defaultingParty: state.activeCycle.legs[0]?.from })
+      })
+    );
+    state.activeCycle = data;
+    showFeedback('clearingFeedback', `Cancelled all held Fiber invoices in ${data.durationMs}ms at $0 fee.`, false);
+    renderActiveClearing();
+  } catch (err) {
+    showFeedback('clearingFeedback', err.message, false);
+  }
 }
 
 async function refreshHistory() {
-  const res = await fetch('/api/cycles').then((r) => r.json());
-  state.cycles = res.cycles || [];
-  renderHistoryTable();
+  try {
+    const res = await apiFetch('/api/cycles');
+    state.cycles = res.cycles || [];
+    renderHistoryTable();
+  } catch (err) {
+    showFeedback('clearingFeedback', err.message, false);
+  }
 }
 
 function downloadReceipt(cycle) {
@@ -360,15 +433,15 @@ function renderHistoryTable() {
   }
   tbody.innerHTML = rows.map((c) => `
     <tr>
-      <td class="mono">${c.cycleId}</td>
-      <td>${c.title}</td>
-      <td class="num-col tnum">${fmtMoney(c.metrics.grossVolumeCents)}</td>
-      <td class="num-col tnum">${fmtMoney(c.metrics.netVolumeCents)}</td>
-      <td><span class="status-text st-${c.status.toLowerCase()}">${c.status}</span></td>
-      <td class="mono">${c.mode}</td>
+      <td class="mono">${escapeHtml(c.cycleId)}</td>
+      <td>${escapeHtml(c.title)}</td>
+      <td class="num-col tnum">${escapeHtml(fmtMoney(c.metrics.grossVolumeCents))}</td>
+      <td class="num-col tnum">${escapeHtml(fmtMoney(c.metrics.netVolumeCents))}</td>
+      <td><span class="status-text st-${escapeHtml(c.status.toLowerCase())}">${escapeHtml(c.status)}</span></td>
+      <td class="mono">${escapeHtml(c.mode)}</td>
       <td class="num-col" style="display:flex;gap:6px;justify-content:flex-end;">
-        <button class="btn btn-secondary" style="height:28px;padding:0 10px;font-size:12px;" data-open-run="${c.cycleId}">Open</button>
-        <button class="btn btn-secondary" style="height:28px;padding:0 10px;font-size:12px;" data-dl-run="${c.cycleId}">JSON</button>
+        <button class="btn btn-secondary btn-sm" data-open-run="${escapeHtml(c.cycleId)}">Open</button>
+        <button class="btn btn-secondary btn-sm" data-dl-run="${escapeHtml(c.cycleId)}">JSON</button>
       </td>
     </tr>
   `).join('');
@@ -392,37 +465,59 @@ function renderHistoryTable() {
 }
 
 async function refreshNode() {
-  const [health, fx, ch] = await Promise.all([
-    fetch('/api/health').then((r) => r.json()),
-    fetch('/api/fx').then((r) => r.json()),
-    fetch('/api/fiber/channels').then((r) => r.json())
-  ]);
-  state.fx = fx;
+  try {
+    const [health, fx, ch] = await Promise.all([
+      apiFetch('/api/health'),
+      apiFetch('/api/fx'),
+      apiFetch('/api/fiber/channels')
+    ]);
+    state.fx = fx;
 
-  const isLive = health.mode === 'live_testnet';
-  document.getElementById('sidebarModeDot').className = `dot ${isLive ? 'dot-live' : 'dot-sim'}`;
-  document.getElementById('sidebarModeText').textContent = `mode: ${health.mode}`;
-  document.getElementById('nodeMode').textContent = health.mode;
-  document.getElementById('nodeVersion').textContent = health.fiber?.nodeInfo?.version || 'fnn v0.10.1 (local sim)';
-  document.getElementById('nodeFx').textContent = `${fx.source} (${fx.updatedAt})`;
+    const isLive = health.mode === 'live_testnet';
+    document.getElementById('sidebarModeDot').className = `dot ${isLive ? 'dot-live' : 'dot-sim'}`;
+    document.getElementById('sidebarModeText').textContent = `mode: ${health.mode}`;
+    document.getElementById('nodeMode').textContent = health.mode;
+    document.getElementById('nodeVersion').textContent = health.fiber?.nodeInfo?.version || 'fnn v0.10.1 (local sim)';
+    document.getElementById('nodeFx').textContent = `${fx.source} (${fx.updatedAt})`;
 
-  const listEl = document.getElementById('channelsList');
-  const channels = ch.channels || [];
-  if (channels.length === 0) {
-    listEl.innerHTML = '<div style="color:var(--ink-secondary);">No live remote channels connected (running local_protocol_sim). Set FIBER_RPC_URL to bind a live fnn v0.10.1 node.</div>';
-  } else {
-    listEl.innerHTML = channels.map((c) => `
-      <div class="proof-kv"><div class="proof-k">Channel ID</div><div class="proof-v mono">${c.channel_id}</div></div>
-      <div class="proof-kv"><div class="proof-k">State</div><div class="proof-v"><span class="status-text st-settled">${c.state?.state_name || 'Ready'}</span></div></div>
-      <div class="proof-kv"><div class="proof-k">Local balance (Payer)</div><div class="proof-v tnum">${hexShannonsToCkb(c.local_balance)}</div></div>
-      <div class="proof-kv"><div class="proof-k">Remote balance (Receiver)</div><div class="proof-v tnum">${hexShannonsToCkb(c.remote_balance)}</div></div>
-    `).join('');
+    const listEl = document.getElementById('channelsList');
+    const channels = ch.channels || [];
+    if (channels.length === 0) {
+      listEl.innerHTML = '<div style="color:var(--ink-secondary);">No live remote channels connected (running local_protocol_sim). Set FIBER_RPC_URL to bind a live fnn v0.10.1 node.</div>';
+    } else {
+      listEl.innerHTML = channels.map((c) => `
+        <div class="proof-kv"><div class="proof-k">Channel ID</div><div class="proof-v mono">${escapeHtml(c.channel_id)}</div></div>
+        <div class="proof-kv"><div class="proof-k">State</div><div class="proof-v"><span class="status-text st-settled">${escapeHtml(c.state?.state_name || 'Ready')}</span></div></div>
+        <div class="proof-kv"><div class="proof-k">Local balance (Payer)</div><div class="proof-v tnum">${escapeHtml(hexShannonsToCkb(c.local_balance))}</div></div>
+        <div class="proof-kv"><div class="proof-k">Remote balance (Receiver)</div><div class="proof-v tnum">${escapeHtml(hexShannonsToCkb(c.remote_balance))}</div></div>
+      `).join('');
+    }
+  } catch (err) {
+    document.getElementById('sidebarModeText').textContent = 'Connection error';
+    showFeedback('invoiceFeedback', err.message, false);
   }
 }
 
 async function boot() {
-  document.querySelectorAll('.nav-item[data-tab]').forEach((btn) => {
+  const dueInput = document.getElementById('invDue');
+  if (dueInput && !dueInput.value) {
+    dueInput.value = new Date(Date.now() + 7 * 86400_000).toISOString().slice(0, 10);
+  }
+
+  const navTabs = [...document.querySelectorAll('.nav-item[data-tab]')];
+  navTabs.forEach((btn, idx) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    btn.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const next = navTabs[(idx + (e.key === 'ArrowDown' ? 1 : -1) + navTabs.length) % navTabs.length];
+        next.focus();
+        switchTab(next.dataset.tab);
+      }
+    });
+  });
+  document.getElementById('btnUploadCsv')?.addEventListener('click', () => {
+    document.getElementById('csvFileInput')?.click();
   });
   document.getElementById('btnMobileMenu')?.addEventListener('click', () => {
     document.getElementById('sidebar')?.classList.toggle('open');
@@ -442,6 +537,7 @@ async function boot() {
   document.getElementById('addInvoiceForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     clearFeedback('invoiceFeedback');
+    const submitBtn = document.getElementById('btnAddInvoice');
     const body = {
       from: document.getElementById('invFrom').value,
       to: document.getElementById('invTo').value,
@@ -449,45 +545,58 @@ async function boot() {
       dueDate: document.getElementById('invDue').value,
       memo: document.getElementById('invMemo').value
     };
-    const res = await fetch('/api/invoices', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body)
-    });
-    const data = await res.json();
-    if (!res.ok) return showFeedback('invoiceFeedback', data.error, false);
-    e.target.reset();
-    showFeedback('invoiceFeedback', `Added invoice ${data.id} to open ledger.`, true);
-    await refreshInvoices();
+    try {
+      const data = await withBusy(submitBtn, 'Adding...', () =>
+        apiFetch('/api/invoices', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(body)
+        })
+      );
+      e.target.reset();
+      if (dueInput) dueInput.value = new Date(Date.now() + 7 * 86400_000).toISOString().slice(0, 10);
+      showFeedback('invoiceFeedback', `Added invoice ${data.id} to open ledger.`, true);
+      await refreshInvoices();
+    } catch (err) {
+      showFeedback('invoiceFeedback', err.message, false);
+    }
   });
 
   document.getElementById('loadSampleSelect')?.addEventListener('change', async (e) => {
     const presetId = e.target.value;
     if (!presetId) return;
-    await fetch('/api/invoices/load-ring', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ presetId })
-    });
-    e.target.value = '';
-    showFeedback('invoiceFeedback', 'Loaded SME supply-chain invoices into open ledger.', true);
-    await refreshInvoices();
+    try {
+      await apiFetch('/api/invoices/load-ring', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ presetId })
+      });
+      showFeedback('invoiceFeedback', 'Loaded SME supply-chain invoices into open ledger.', true);
+      await refreshInvoices();
+    } catch (err) {
+      showFeedback('invoiceFeedback', err.message, false);
+    } finally {
+      e.target.value = '';
+    }
   });
 
   document.getElementById('csvFileInput')?.addEventListener('change', async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const csv = await file.text();
-    const res = await fetch('/api/invoices/import-csv', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ csv, replace: false })
-    });
-    const data = await res.json();
-    if (!res.ok) return showFeedback('invoiceFeedback', data.error, false);
-    showFeedback('invoiceFeedback', `Imported ${data.added} invoice(s) from ${file.name}.`, true);
-    e.target.value = '';
-    await refreshInvoices();
+    try {
+      const csv = await file.text();
+      const data = await apiFetch('/api/invoices/import-csv', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ csv, replace: false })
+      });
+      showFeedback('invoiceFeedback', `Imported ${data.added} invoice(s) from ${file.name}.`, true);
+      await refreshInvoices();
+    } catch (err) {
+      showFeedback('invoiceFeedback', err.message, false);
+    } finally {
+      e.target.value = '';
+    }
   });
 
   document.querySelectorAll('.seg-btn[data-filter]').forEach((btn) => {
