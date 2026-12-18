@@ -1,15 +1,11 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import fxFallbackData from '../data/fx-cache.json' with { type: 'json' };
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const CACHE_PATH = path.join(__dirname, '..', 'data', 'fx-cache.json');
 const CURRENCIES = ['USD', 'IDR', 'SGD', 'MYR', 'PHP', 'NGN'];
 
 let memoryCache = null;
 
 function readDiskCache() {
-  return JSON.parse(fs.readFileSync(CACHE_PATH, 'utf8'));
+  return structuredClone(fxFallbackData);
 }
 
 export async function getFxRates({ allowNetwork = true } = {}) {

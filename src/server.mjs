@@ -2,6 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import presetsData from '../data/presets.json' with { type: 'json' };
 import { computeNetting } from './netting.mjs';
 import { createFiberAdapter } from './fiber.mjs';
 import { ClearingCoordinator } from './coordinator.mjs';
@@ -9,7 +10,6 @@ import { parseInvoicesCsv } from './csv.mjs';
 import { getFxRates } from './fx.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PRESETS_PATH = path.join(__dirname, '..', 'data', 'presets.json');
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 const MAX_BODY_BYTES = 256 * 1024;
 
@@ -45,6 +45,13 @@ function sendJson(res, status, data) {
 }
 
 async function readJsonBody(req) {
+  if (req.body !== undefined) {
+    if (typeof req.body === 'string') {
+      const trimmed = req.body.trim();
+      return trimmed ? JSON.parse(trimmed) : {};
+    }
+    return req.body && typeof req.body === 'object' ? req.body : {};
+  }
   const chunks = [];
   let total = 0;
   for await (const chunk of req) {
@@ -63,7 +70,7 @@ async function readJsonBody(req) {
 
 export function createApp({ fiberAdapter = createFiberAdapter(), allowFxNetwork = true } = {}) {
   const coordinator = new ClearingCoordinator(fiberAdapter);
-  const presets = JSON.parse(fs.readFileSync(PRESETS_PATH, 'utf8'));
+  const presets = presetsData;
   let openInvoices = presets[0].invoices.map((inv) => ({
     ...inv,
     dueDate: '2026-12-20',
