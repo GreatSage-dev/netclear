@@ -7,7 +7,7 @@
 Regional SMEs owe each other in loops yet wire full gross balances, freezing working capital for days and paying gross wire fees on every invoice. Netting math does not need a blockchain: **Nervos Fiber Network (`fnn v0.10.1`) Hold Invoices** give all-or-nothing settlement across parties who do not trust each other, without anyone holding custody of funds.
 
 - **Live Demo:** https://netclear.vercel.app (Workspace: https://netclear.vercel.app/dashboard)
-- **Walkthrough Video:** https://youtu.be/g7mkxaQq1Dg?si=wkOGMrbr1joztRdQ
+- **Walkthrough Video:** *(Add video link before final CKBoost submission)*
 - **Verified Live CKB Testnet Channel (`ChannelReady`):** [Explorer TX `0xd291b056...`](https://testnet.explorer.nervos.org/transaction/0xd291b05664f3a66d019011612064cd39c942bce2d3c198f6694ca8d309d2bbd2)
 - **Live Testnet Node Receipts:** [docs/TESTNET_PROOF.md](docs/TESTNET_PROOF.md) (single-channel node-side RPC: `settle_invoice` **8ms**, `cancel_invoice` **22ms**, `0` fee)
 - **Automated Verification:** **76 / 76 tests passing** (`npm test`) · **2-Minute Guide:** [JUDGES.md](JUDGES.md) · **Audit:** [AUDIT.md](AUDIT.md) · **License:** [MIT](LICENSE)
