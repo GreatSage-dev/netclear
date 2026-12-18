@@ -2,7 +2,8 @@
   "version": 2,
   "outputDirectory": "public",
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/index.mjs" },
-    { "source": "/dashboard", "destination": "/dashboard.html" }
+    { "source": "/api/(.*)", "destination": "/api/index" },
+    { "source": "/dashboard", "destination": "/dashboard.html" },
+    { "source": "/", "destination": "/index.html" }
   ]
 }

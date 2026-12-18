@@ -7,8 +7,5 @@
     "start": "node src/server.mjs",
     "test": "node --test test/*.test.mjs",
     "verify": "node --test test/*.test.mjs"
-  },
-  "engines": {
-    "node": "22.x"
   }
 }
