@@ -81,6 +81,11 @@ export class FiberRpcClient {
     await this.rpc('cancel_invoice', { payment_hash: paymentHash });
     return { paymentHash, status: 'Cancelled', onChainFeeShannons: '0x0', cancelledAt: new Date().toISOString(), mode: this.mode };
   }
+
+  async listChannels() {
+    const res = await this.rpc('list_channels', { include_closed: false }, this.payerRpcUrl);
+    return { mode: this.mode, channels: res?.channels || [] };
+  }
 }
 
 // Deterministic local fnn v0.10.1 Hold-Invoice hub for CI and zero-daemon demos.
@@ -169,6 +174,10 @@ export class LocalFiberHoldHub {
     rec.status = 'Cancelled';
     rec.cancelledAt = new Date().toISOString();
     return { paymentHash, status: 'Cancelled', onChainFeeShannons: '0x0', cancelledAt: rec.cancelledAt, mode: this.mode };
+  }
+
+  async listChannels() {
+    return { mode: this.mode, channels: [] };
   }
 }
 

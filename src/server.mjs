@@ -38,7 +38,7 @@ function sendJson(res, status, data) {
   res.writeHead(status, {
     'content-type': 'application/json; charset=utf-8',
     'access-control-allow-origin': '*',
-    'access-control-allow-methods': 'GET,POST,OPTIONS',
+    'access-control-allow-methods': 'GET,POST,DELETE,OPTIONS',
     'access-control-allow-headers': 'content-type'
   });
   res.end(body);
@@ -64,6 +64,11 @@ async function readJsonBody(req) {
 export function createApp({ fiberAdapter = createFiberAdapter(), allowFxNetwork = true } = {}) {
   const coordinator = new ClearingCoordinator(fiberAdapter);
   const presets = JSON.parse(fs.readFileSync(PRESETS_PATH, 'utf8'));
+  let openInvoices = presets[0].invoices.map((inv) => ({
+    ...inv,
+    dueDate: '2026-12-20',
+    status: 'OPEN'
+  }));
 
   const server = http.createServer(async (req, res) => {
     if (req.method === 'OPTIONS') return sendJson(res, 204, {});
@@ -91,6 +96,71 @@ export function createApp({ fiberAdapter = createFiberAdapter(), allowFxNetwork 
 
       if (req.method === 'GET' && pathname === '/api/judge/presets') {
         return sendJson(res, 200, { presets });
+      }
+
+      if (req.method === 'GET' && pathname === '/api/fiber/channels') {
+        const ch = await fiberAdapter.listChannels();
+        return sendJson(res, 200, ch);
+      }
+
+      if (req.method === 'GET' && pathname === '/api/invoices') {
+        const active = openInvoices.filter((i) => i.status === 'OPEN');
+        let summary = null;
+        if (active.length > 0) {
+          try { summary = computeNetting(active); } catch { summary = null; }
+        }
+        return sendJson(res, 200, { invoices: openInvoices, openCount: active.length, nettingSummary: summary });
+      }
+
+      if (req.method === 'POST' && pathname === '/api/invoices') {
+        const body = await readJsonBody(req);
+        const from = typeof body.from === 'string' ? body.from.trim() : '';
+        const to = typeof body.to === 'string' ? body.to.trim() : '';
+        const amountCents = Number.isSafeInteger(body.amountCents)
+          ? body.amountCents
+          : Math.round(Number(body.amountUsd) * 100);
+        if (!from || !to) throw new Error('from and to are required');
+        if (from === to) throw new Error('self-invoice is not allowed');
+        if (!Number.isSafeInteger(amountCents) || amountCents <= 0) throw new Error('amount must be a positive number');
+        const inv = {
+          id: `INV-${Date.now().toString().slice(-5)}`,
+          from,
+          to,
+          amountCents,
+          memo: typeof body.memo === 'string' ? body.memo.trim() : '',
+          dueDate: typeof body.dueDate === 'string' && body.dueDate ? body.dueDate : '2026-12-25',
+          status: 'OPEN'
+        };
+        openInvoices.push(inv);
+        return sendJson(res, 201, inv);
+      }
+
+      if (req.method === 'POST' && pathname === '/api/invoices/import-csv') {
+        const body = await readJsonBody(req);
+        const parsed = parseInvoicesCsv(body.csv).map((inv, idx) => ({
+          ...inv,
+          id: `INV-${Date.now().toString().slice(-4)}-${idx + 1}`,
+          dueDate: '2026-12-25',
+          status: 'OPEN'
+        }));
+        openInvoices = body.replace ? parsed : [...openInvoices, ...parsed];
+        return sendJson(res, 201, { added: parsed.length, invoices: openInvoices });
+      }
+
+      if (req.method === 'POST' && pathname === '/api/invoices/load-ring') {
+        const body = await readJsonBody(req);
+        const preset = presets.find((p) => p.presetId === body.presetId) || presets[0];
+        openInvoices = preset.invoices.map((inv) => ({ ...inv, dueDate: '2026-12-20', status: 'OPEN' }));
+        return sendJson(res, 200, { presetId: preset.presetId, invoices: openInvoices });
+      }
+
+      const invDelMatch = pathname.match(/^\/api\/invoices\/([A-Za-z0-9-]+)$/);
+      if (invDelMatch && req.method === 'DELETE') {
+        const id = invDelMatch[1];
+        const before = openInvoices.length;
+        openInvoices = openInvoices.filter((i) => i.id !== id);
+        if (openInvoices.length === before) return sendJson(res, 404, { error: `invoice ${id} not found` });
+        return sendJson(res, 200, { deleted: id });
       }
 
       if (req.method === 'GET' && pathname === '/api/cycles') {
@@ -133,7 +203,11 @@ export function createApp({ fiberAdapter = createFiberAdapter(), allowFxNetwork 
           return sendJson(res, 200, cycle);
         }
         if (req.method === 'POST' && action === 'settle') {
-          return sendJson(res, 200, await coordinator.settleCycle(cycleId));
+          const settled = await coordinator.settleCycle(cycleId);
+          // Mark matching open invoices as CLEARED when a clearing run settles.
+          const settledIds = new Set((settled.invoices || []).map((i) => i.id));
+          openInvoices = openInvoices.map((inv) => (settledIds.has(inv.id) ? { ...inv, status: 'CLEARED', clearedBy: cycleId } : inv));
+          return sendJson(res, 200, settled);
         }
         if (req.method === 'POST' && action === 'rollback') {
           const body = await readJsonBody(req);
